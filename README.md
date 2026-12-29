@@ -17,3 +17,4 @@ node build.mjs ../EonLociMap
 本地目录为 map 时执行 `node build.mjs ../map`。源码位于 src，提交 docs 生成物后由 GitHub Pages 从 main /docs 发布。无需 npm 依赖。
 
 Check desktop and mobile layouts, both languages, wheel zoom, drag, reset and route visibility before publishing. Do not publish keys, private datasets or internal paths.
+v0.2.0 · 浏览器支持打开本地 WGS84 GeoJSON（8 MiB 以内），点击查看属性、切换图层、修改线色与恢复示例。文件不会上传。

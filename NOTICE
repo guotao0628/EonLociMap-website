@@ -1,4 +1,4 @@
 EonLociMap website
 Copyright 2026 EonLociMap contributors
-Includes EonLociMap v0.1.0 WebAssembly and JavaScript under Apache-2.0.
+Includes EonLociMap v0.2.0 WebAssembly and JavaScript under Apache-2.0.
 The map is synthetic. See docs/THIRD_PARTY.txt for dependency notices.
