@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EonLociMap · Rust 二维地图引擎</title>
+<meta name="description" content="EonLociMap，面向浏览器和 Windows 的开源 Rust 二维地图引擎。试用离线地图，查看代码与开发路线。">
+<link rel="icon" href="data:image/svg+xml;base64,MARK">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;color:#113c39;background:#f8faf6;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}a:hover{color:#087f68}main,header,footer{width:min(1240px,92%);margin:auto}header,nav,.brand,footer,.bar,.actions,.tools{display:flex;align-items:center;gap:22px}header,footer,.bar{justify-content:space-between}header{height:82px;border-bottom:1px solid #dbe4dc}.brand{font-size:22px;font-weight:750;letter-spacing:-.8px;gap:10px}nav,button,.btn{font:600 14px system-ui,sans-serif}button,.btn{cursor:pointer;color:inherit;border:1px solid #cddbd3;background:white;border-radius:9px;padding:11px 16px}button:hover,.btn:hover{background:#e3f1e8}.hero{display:grid;grid-template-columns:39fr 61fr;align-items:center;gap:4%;padding:66px 0 76px}.tag,small,code,pre,.coords{font:600 12px/1.7 Consolas,monospace;letter-spacing:.04em}.tag,small{color:#13715d}.tag:before{content:"";display:inline-block;background:#ea693c;margin-right:9px;width:8px;height:8px;border-radius:50%}h1,h2,h3,p{margin:0}h1{font-size:clamp(39px,4.35vw,66px);line-height:1.16;letter-spacing:-.045em;margin:22px 0}em{font-style:normal;color:#10846b}p{color:#526b65}h1+p{font-size:17px;max-width:420px}.actions{margin:30px 0;gap:12px;flex-wrap:wrap}.btn{padding:15px 21px}.primary,.primary:hover{color:white;background:#0c5148}.primary:hover{background:#137965}.map{overflow:hidden;border-radius:19px;border:1px solid #d2dcd1;background:white;box-shadow:0 18px 36px #133d3312;min-width:0}.bar{padding:12px 16px;gap:5px;font-size:13px}.area{position:relative;background:#e8e7d9}canvas{width:100%;height:clamp(330px,32vw,485px);display:block;cursor:grab}canvas:active{cursor:grabbing}.tools{position:absolute;right:16px;top:16px;flex-direction:column;gap:5px}.tools button{font-size:21px;line-height:1;width:40px;height:40px;padding:0;box-shadow:0 2px 7px #193b3320}.coords{color:#e8fff8;background:#0d423cee;border-radius:6px;position:absolute;left:12px;bottom:12px;padding:5px 10px;font-weight:400;pointer-events:none}.key{display:inline-block;width:22px;border-top:4px solid #e65a35;vertical-align:middle;margin-right:7px}label{cursor:pointer}input{accent-color:#126454}section.block{padding:48px 0;border-top:1px solid #dbe4dc}h2{font-size:32px;letter-spacing:-.03em;margin:5px 0 24px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}h3{margin:8px 0;font-size:21px}pre{background:#103f3b;color:#dcfff2;padding:24px;overflow:auto;border-radius:12px;font-size:14px}footer{flex-wrap:wrap;padding:28px 0;border-top:1px solid #dbe4dc;font-size:13px}footer a{text-decoration:underline}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr;gap:28px}.hero{padding:35px 0}h1+p{max-width:none}nav a:nth-child(-n+2){display:none}.brand{font-size:18px}nav{gap:10px}.bar{font-size:12px;padding:10px}.actions{margin:20px 0}button,.btn{padding:10px}header{height:68px}.coords{font-size:11px}footer{gap:12px}h1{font-size:42px}.bar:last-child{flex-wrap:wrap}}
+</style>
+<header><a class="brand" href="#"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,MARK">EonLociMap</a><nav><a href="#features" data-en="Features">核心能力</a><a href="#start" data-en="Quick start">快速开始</a><a href="REPO">GitHub ↗</a><button id="lang">EN</button></nav></header>
+<main><section class="hero"><div><div class="tag" data-en="V0.1.0  /  DEVELOPER PREVIEW">V0.1.0　/　开发预览</div>
+<h1 data-en="One Rust core.<br><em>Two map views.</em>">一个 Rust 内核<br><em>双端绘制地图</em></h1>
+<p data-en="An open-source 2D map engine for browsers and Windows. Explore a fictional river district with no tile service or API key.">面向浏览器与 Windows 的开源二维地图引擎。拖动地图，沿河查看五个站点。示例数据随页面加载，无需地图密钥。</p>
+<div class="actions"><a href="#start" class="btn primary" data-en="Quick start ↓">快速开始　↓</a><a class="btn" href="REPO" data-en="View source ↗">查看源码　↗</a></div>
+<small>RUST　/　WEBASSEMBLY　/　APACHE-2.0</small></div>
+<div class="map"><div class="bar"><strong data-en="Riverside · Offline demo">滨河街区 · 离线示例</strong><label><input checked id="route" type="checkbox"> <span data-en="Show route">显示线路</span></label></div>
+<div class="area"><canvas tabindex="0" aria-label="滨河街区交互地图 / Interactive map"></canvas><div class="tools"><button id="plus" aria-label="放大 Zoom in">+</button><button id="minus" aria-label="缩小 Zoom out">−</button><button id="home" aria-label="复位 Reset">↺</button></div><output class="coords">Loading WASM…</output></div>
+<div class="bar"><span data-en="Drag to pan · Scroll to zoom">拖动平移 · 滚轮缩放</span><span data-en="Synthetic data · Not for navigation">模拟数据 · 不可导航</span></div></div></section>
+<section class="block" id="features"><small>01　/　ENGINE</small><h2 data-en="Inside the preview">预览版能做什么</h2>
+<div class="grid"><article><small>01.1　/　VIEW</small><h3 data-en="Follow the cursor">以光标为中心缩放</h3><p data-en="Pan across the map in Web Mercator. Zoom around a station without losing its position under the pointer.">使用 Web 墨卡托投影。将光标移到一个站点上滚动滚轮，缩放时该站点保持在光标下方。</p></article>
+<article><small>01.2　/　SOURCE</small><h3 data-en="Choose a source">切换到自己的瓦片</h3><p data-en="The web SDK accepts a custom XYZ URL. The example above renders fictional streets locally without network tile requests.">网页 SDK 可接入自有 XYZ 瓦片地址。上方街区由 Rust 在本地绘制，不请求在线地图服务。</p></article>
+<article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Windows and WebAssembly share a CPU renderer. GPU acceleration and GeoJSON support are planned.">Windows 原生窗口和浏览器 WASM 共用 CPU 渲染器。GeoJSON 图层和 GPU 加速列入后续计划。</p></article></div></section>
+<section class="block" id="start"><small>02　/　QUICK START</small><h2 data-en="Run on Windows">运行 Windows 示例</h2><p data-en="Install Git, stable Rust and MSVC build tools. Drag, scroll or press Space to reset.">安装 Git、稳定版 Rust 和 MSVC 构建工具。打开窗口后可拖动、滚轮缩放，按空格键复位。</p>
+<pre>git clone REPO.git
+cd EonLociMap
+cargo run --locked --release -p eonloci-map</pre>
+<div class="actions"><a href="REPO/tree/main/web" data-en="Web SDK ↗">网页接入指南 ↗</a><a href="REPO/blob/main/ROADMAP.md" data-en="Roadmap ↗">开发路线 ↗</a><a href="REPO/issues" data-en="Feedback ↗">问题反馈 ↗</a></div></section></main>
+<footer><span>© 2026 EonLociMap contributors</span><a href="REPO-website">Website GitHub ↗</a><a href="REPO/blob/main/LICENSE">Apache-2.0</a><a href="REPO/blob/main/THIRD_PARTY.txt" data-en="Third-party notices">第三方声明</a></footer>
+<script>
+SDK
+const $=s=>document.querySelector(s)
+const nodes=[...document.querySelectorAll('[data-en]')]
+nodes.forEach(n=>n.dataset.zh=n.innerHTML)
+function language(en){
+ document.documentElement.lang=en?'en':'zh-CN'
+ document.title=en?'EonLociMap · Rust 2D map engine':'EonLociMap · Rust 二维地图引擎'
+ nodes.forEach(n=>n.innerHTML=en?n.dataset.en:n.dataset.zh)
+ $('#lang').textContent=en?'中文':'EN'
+}
+language(location.search.includes('lang=en'))
+$('#lang').onclick=()=>{language(document.documentElement.lang!=='en');if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+(document.documentElement.lang==='en'?'?lang=en':'')+location.hash)}
+createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:innerWidth<600?11:12,onView:(x,y,z)=>{
+ $('output').textContent=x.toFixed(4)+'°  /  '+y.toFixed(4)+'°   ·   Z '+z.toFixed(2)
+}}).then(map=>{
+ $('#plus').onclick=()=>map.zoom(1)
+ $('#minus').onclick=()=>map.zoom(-1)
+ $('#home').onclick=()=>map.reset()
+ $('#route').onchange=e=>map.setRoute(e.target.checked)
+}).catch(e=>{$('output').textContent='WebAssembly unavailable · 加载失败';console.error(e)})
+</script></html>
+

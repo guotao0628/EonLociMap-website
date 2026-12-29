@@ -1,0 +1,19 @@
+<img src="src/mark.svg" width="58" alt="EonLociMap">
+
+# EonLociMap website · 官网
+
+[中文](https://guotao0628.github.io/EonLociMap-website/) · [English](https://guotao0628.github.io/EonLociMap-website/?lang=en) · [Engine](https://github.com/guotao0628/EonLociMap) · [Apache-2.0](LICENSE)
+
+双击 docs/index.html 即可离线运行。页面内嵌 Rust WASM 和地图适配器，模拟街区不对应实际道路。
+
+## Rebuild
+
+Clone EonLociMap alongside this repository. Build its WASM target following the engine README, then run from this directory with Node.js 22+:
+
+```sh
+node build.mjs ../EonLociMap
+```
+
+本地目录为 map 时执行 `node build.mjs ../map`。源码位于 src，提交 docs 生成物后由 GitHub Pages 从 main /docs 发布。无需 npm 依赖。
+
+Check desktop and mobile layouts, both languages, wheel zoom, drag, reset and route visibility before publishing. Do not publish keys, private datasets or internal paths.
