@@ -18,3 +18,4 @@ node build.mjs ../EonLociMap
 
 Check desktop and mobile layouts, both languages, wheel zoom, drag, reset and route visibility before publishing. Do not publish keys, private datasets or internal paths.
 v0.2.0 · 浏览器支持打开本地 WGS84 GeoJSON（8 MiB 以内），点击查看属性、切换图层、修改线色与恢复示例。文件不会上传。
+点击“跨越 180°”可检查跨日期变更线的缩放范围，以及两个端点构成的 MultiPoint 要素。

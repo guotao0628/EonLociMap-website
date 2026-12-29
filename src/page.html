@@ -16,12 +16,12 @@
 <div class="map"><div class="bar"><strong>GeoJSON</strong><label><input checked id="park" type="checkbox"><span data-en="Park">公园</span></label><label><input checked id="route" type="checkbox"><span data-en="Trail">步道</span></label><label><input checked id="stops" type="checkbox"><span data-en="Stops">站点</span></label><label hidden id="fileMode"><input checked id="local" type="checkbox"><span data-en="Local layer">本地图层</span></label></div>
 <div class="area"><canvas tabindex="0" aria-label="滨河街区交互地图 / Interactive map"></canvas><div class="tools"><button id="plus" aria-label="放大 Zoom in">+</button><button id="minus" aria-label="缩小 Zoom out">−</button><button id="home" aria-label="复位 Reset">↺</button></div><output class="coords">Loading WASM…</output></div>
 <div id="info" role="status"></div>
-<div class="bar inputs"><input hidden type="file" accept=".geojson,.json" id="file"><button id="open" data-en="Open GeoJSON">打开 GeoJSON</button><button id="restore" data-en="Demo">恢复示例</button><label><input type="color" id="paint" value="#e65a35"> <span data-en="Line color">线色</span></label><span data-en="≤ 8 MiB · WGS84">≤ 8 MiB · WGS84</span></div></div></section>
+<div class="bar inputs"><input hidden type="file" accept=".geojson,.json" id="file"><button id="open" data-en="Open GeoJSON">打开 GeoJSON</button><button id="cross" data-en="Cross 180°">跨越 180°</button><button id="restore" data-en="Demo">恢复示例</button><label><input type="color" id="paint" value="#e65a35"> <span data-en="Line color">线色</span></label><span data-en="≤ 8 MiB · WGS84">≤ 8 MiB · WGS84</span></div></div></section>
 <section class="block" id="features"><small>01　/　ENGINE</small><h2 data-en="Inside the preview">预览版能做什么</h2>
 <div class="grid"><article><small>01.1　/　VIEW</small><h3 data-en="Follow the cursor">以光标为中心缩放</h3><p data-en="Pan across the map in Web Mercator. Zoom around a station without losing its position under the pointer.">使用 Web 墨卡托投影。将光标移到一个站点上滚动滚轮，缩放时该站点保持在光标下方。</p></article>
 <article><small>01.2　/　SOURCE</small><h3 data-en="Choose a source">切换到自己的瓦片</h3><p data-en="The web SDK accepts a custom XYZ URL. The example above renders fictional streets locally without network tile requests.">网页 SDK 可接入自有 XYZ 瓦片地址。上方街区由 Rust 在本地绘制，不请求在线地图服务。</p></article>
-<article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Draw GeoJSON points, lines and polygons with holes. Inspect features with a click. GPU acceleration is planned.">Windows 和浏览器共用 CPU 渲染器，支持 GeoJSON 点、线、带孔多边形与点击拾取。GPU 加速仍在规划中。</p></article></div></section>
-<section class="block" id="start"><small>02　/　QUICK START</small><h2 data-en="Run on Windows">运行 Windows 示例</h2><p data-en="Install Git, stable Rust and MSVC build tools. Drag, scroll or press Space to reset.">安装 Git、稳定版 Rust 和 MSVC 构建工具。打开窗口后可拖动、滚轮缩放，按空格键复位。</p>
+<article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Render points, lines and polygons with holes, including multipart features. Try Cross 180° to see a short route from 179°E to 179°W.">支持 GeoJSON 点、线、带孔多边形及其多部件形式。点击“跨越 180°”，查看从东经 179° 到西经 179° 的短航线。</p></article></div></section>
+<section class="block" id="start"><p data-en="Use WGS84 longitude and latitude. Supply IDs larger than 9,007,199,254,740,991 as strings. GeometryCollection and null geometries are unsupported.">使用 WGS84 经纬度。超过 9,007,199,254,740,991 的整数 ID 请用字符串保存。暂不支持 GeometryCollection 和空几何。</p><br><small>02　/　QUICK START</small><h2 data-en="Run on Windows">运行 Windows 示例</h2><p data-en="Install Git, stable Rust and MSVC build tools. Drag, scroll or press Space to reset.">安装 Git、稳定版 Rust 和 MSVC 构建工具。打开窗口后可拖动、滚轮缩放，按空格键复位。</p>
 <pre>git clone REPO.git
 cd EonLociMap
 cargo run --locked --release -p eonloci-map</pre>
@@ -82,6 +82,22 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
    map.setStyle('route',{stroke:'#e65a35'})
    map.reset()
  }
+ function loadLayer(name,data){
+   map.addGeoJSON('pending',data)
+   try{map.fitLayer('pending')}finally{map.removeLayer('pending')}
+   if(localName)map.removeLayer('local')
+   map.addGeoJSON('local',data)
+   mode(name)
+ }
+ $('#cross').onclick=()=>{
+   const ports=[[179,12],[-179,12]]
+   loadLayer('179° E → 179° W',{type:'FeatureCollection',features:[
+     {type:'Feature',properties:{route:'179° E → 179° W'},geometry:{type:'LineString',coordinates:[ports[0],[179.5,12.2],[180,12.26],[-179.5,12.2],ports[1]]}},
+     {type:'Feature',properties:{ports:2},geometry:{type:'MultiPoint',coordinates:ports}}
+   ]})
+   map.setStyle('local',{stroke:'#cf512c',fill:'#ffffff',width:4,radius:7})
+   $('#paint').value='#cf512c'
+ }
  $('#file').onchange=async e=>{
    const f=e.target.files[0]
    if(!f)return
@@ -89,11 +105,7 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
    try{
      if(f.size>8388608)throw Error('8 MiB limit')
      const data=JSON.parse(await f.text())
-     map.addGeoJSON('pending',data)
-     try{map.fitLayer('pending')}finally{map.removeLayer('pending')}
-     if(localName)map.removeLayer('local')
-     map.addGeoJSON('local',data)
-     mode(f.name)
+     loadLayer(f.name,data)
    }catch(err){
      error=(document.documentElement.lang==='en'?'Unable to load · ':'加载失败 · ')+err.message.slice(0,180)
      inspect(null)
@@ -101,4 +113,3 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
  }
 }).catch(e=>{$('output').textContent='WebAssembly unavailable · 加载失败';console.error(e)})
 </script></html>
-
