@@ -33,7 +33,7 @@ node scripts/browser.cjs
 node scripts/family.cjs
 ```
 
-构建和静态检查只使用 Node.js 内置模块。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。首页支持离线使用，子页面和示例数据需保留目录结构。
+首页交互、导航、搜索过滤和地图宿主均使用 TypeScript 严格模式编译。构建时将编译结果嵌入静态页面，保留离线使用能力。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。首页支持离线使用，子页面和示例数据需保留目录结构。
 
 The build checks the WASM hash against src/metrics.json. For a new release, extract the matching Windows and Web packages on Windows x64, run the benchmark below, update versioned copy and rebuild. Browser tests require Playwright and Edge. Pages serves the committed docs directory.
 
@@ -45,7 +45,7 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 
 ## 产品导航 · Product navigation
 
-官网 v0.1.0 独立于地图 SDK 的版本。页头四格按钮可切换产品，按 Esc 关闭。中英文入口保留各站的语言路径。官网维护者为郭涛（guotao3s@163.com）。
+官网 v0.1.1 独立于地图 SDK 的版本。页头四格按钮可切换产品，按 Esc 关闭。中英文入口保留各站的语言路径。官网维护者为郭涛（guotao3s@163.com）。
 
 [GeoAgentNEXT](https://guotao0628.github.io/GeoAgentNEXT/) · [EonLociDB](https://guotao0628.github.io/EonLociDB-website/) · [GeoAgentBuddy](https://guotao0628.github.io/GeoAgent-Studio/)
 

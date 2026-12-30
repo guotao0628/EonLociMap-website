@@ -17,16 +17,7 @@ export function shell(id,en,mark){
  <button id="toggle" aria-label="导航 / Menu" aria-expanded="false" aria-controls="menu">☰</button></div></header>`
  const footer=`${group.related}
  <footer><span>© 2026 EonLociMap contributors</span><a href="${repo}">GitHub ↗</a><a href="${repo}-website" data-en="Website source">${t('官网源码','Website source')}</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">${t('第三方声明','Third-party notices')}</a>${group.credit}</footer>
- <script>(()=>{const b=document.getElementById('toggle'),n=document.getElementById('menu'),th=document.getElementById('theme');
- const family=document.querySelector('.family')
- family.addEventListener('toggle',()=>{if(family.open)toggle(false)})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&family.open){family.open=false;family.querySelector('summary').focus()}
- })
- for(const event of ['click','focusin'])document.addEventListener(event,e=>{
-  if(!family.contains(e.target))family.open=false
- })
- function toggle(v){n.classList.toggle('open',v);b.setAttribute('aria-expanded',v)}b.onclick=()=>toggle(!n.classList.contains('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains("open")){toggle(false);b.focus()}});document.addEventListener('click',e=>{if(!b.contains(e.target))toggle(false)});const root=document.documentElement;let stored;try{stored=localStorage.getItem('eonloci-theme')}catch{};if(stored==='dark'||stored==='light')root.dataset.theme=stored;th.onclick=()=>{const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('eonloci-theme',root.dataset.theme)}catch{}}})()</script>`
+ <script>NAVIGATION_SCRIPT</script>`
  return {header,footer,home,link,t}
 }
 const methods=[
@@ -175,7 +166,7 @@ function attach(canvas: HTMLCanvasElement, bytes: Uint8Array) {
 // Inspect after tiles load
 console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览器对跨域图片不提供状态码。bytes 仅统计缓存像素，不含在途请求或画布。请配套更新 JS 与 WASM。','Same-origin 404 responses are final. Cross-origin images do not expose status codes. The bytes estimate excludes pending requests and the canvas. Update JS and WASM together.'))+btn(home+'#xyz',t('观察请求与缓存','Inspect the cache')))
  +'<section><h2>'+t('按名称或功能查找','Find a method')+'</h2><label for="filter">'+t('搜索方法和说明','Search names and descriptions')+'</label><br><input id="filter" type="search" placeholder="fitLayer / style / pick"> <output id="count" aria-live="polite">'+methods.length+' / '+methods.length+'</output>'+
- methods.map(([n,z,e])=>'<div class="method" id="'+n.split('(')[0]+'"><code>'+n+'</code><p>'+t(z,e)+'</p></div>').join('')+'</section><script>const q=document.querySelector("#filter"),rows=[...document.querySelectorAll(".method")];q.oninput=()=>{for(const r of rows)r.hidden=!r.textContent.toLowerCase().includes(q.value.trim().toLowerCase());document.querySelector("#count").textContent=rows.filter(r=>!r.hidden).length+" / "+rows.length}</script>'
+ methods.map(([n,z,e])=>'<div class="method" id="'+n.split('(')[0]+'"><code>'+n+'</code><p>'+t(z,e)+'</p></div>').join('')+'</section><script>FILTER_SCRIPT</script>'
  +section(t('样式和返回值','Styles and results'),t('stroke、fill 使用 #RRGGBB 或 #RRGGBBAA。width 和 radius 为 0.5–64 像素。Hit 包含 layer、index、id、type、properties。多部件仍返回原始要素。','stroke and fill accept #RRGGBB or #RRGGBBAA. width and radius range from 0.5 to 64 px. Hit contains layer, index, id, type and properties. Multipart hits preserve the feature.'),pre("map.setStyle('sites', {stroke:'#164a44', fill:'#58b69088', width:2, radius:8})\nconsole.log(map.listLayers())\nmap.destroy()")+btn(source+'/web/map.d.ts',t('类型声明','Type declarations')))
  +section(t('输入限制','Input limits'),t('仅使用有限数值。单条序列化命令最多 8 MiB，画布缓冲区每边最多 4096 像素。重复图层名、无效颜色或未闭合的多边形会抛出异常。','Use finite numbers. Serialized commands are capped at 8 MiB and the canvas buffer at 4096 px per axis. Duplicate names, invalid colors and unclosed rings throw errors.'))
  }

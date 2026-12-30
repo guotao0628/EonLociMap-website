@@ -6,7 +6,7 @@ const data=JSON.parse(read('docs/metrics.json'))
 let total=0
 for(const name of names){
  const text=read('docs/'+name,'utf8')
- assert(!/ENGINE_VERSION|MAPS_BYTES|DATELINE_BYTES|SITE_(?:CSS|HEADER|FOOTER)|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
+ assert(!/ENGINE_VERSION|MAPS_BYTES|DATELINE_BYTES|SITE_(?:CSS|HEADER|FOOTER)|(?:NAVIGATION|FILTER|HOME)_SCRIPT|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
  assert(text.includes(data.version),name)
  assert.equal((text.match(/<h1[ >]/g)||[]).length,1,name)
  for(const [,href] of text.matchAll(/href="([^"]*)"/g)){

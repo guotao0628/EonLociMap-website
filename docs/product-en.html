@@ -19,14 +19,55 @@
     <span><b>EonLociDB</b><span data-en="Spatiotemporal Database for AI Agents">Spatiotemporal Database for AI Agents</span><span data-en="Stable local CLI">Stable local CLI</span></span></a><a href="https://guotao0628.github.io/GeoAgent-Studio/en/" data-site="buddy" data-url-zh="https://guotao0628.github.io/GeoAgent-Studio/" data-url-en="https://guotao0628.github.io/GeoAgent-Studio/en/" >
     <img width="32" height="32" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+R2VvQWdlbnRCdWRkeSBDMSBtYXJrPC90aXRsZT48ZGVzYyBpZD0iZGVzYyI+UmFzdGVyIHBpeGVscyByaXNlIGludG8gYSBnZW9zcGF0aWFsIHNpZ25hbCBhcmMgd2l0aCBhbiBhZ2VudCBhY3Rpb24gbm9kZS48L2Rlc2M+PHBhdGggZD0iTTI5IDkxQzQ4IDM2IDg0IDIyIDExMyAzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTVhNzY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iNiIvPjxjaXJjbGUgY3g9Ijg0IiBjeT0iMjciIHI9IjYiIGZpbGw9IiNmMGE1MTYiLz48cmVjdCB4PSI5IiB5PSI4MyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMSIgZmlsbD0iIzA4N2Y3MSIvPjxyZWN0IHg9IjIxIiB5PSI2OCIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMSIgZmlsbD0iIzJjOWI4NiIvPjxyZWN0IHg9IjMzIiB5PSI1MyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMSIgZmlsbD0iIzhmY2E2OCIvPjxwYXRoIGQ9Ik05IDEwNUg2Mk0yMCAxMDF2OE0zNSAxMDF2OE01MCAxMDF2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzMjQ4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPgo=">
     <span><b>GeoAgentBuddy</b><span data-en="Workbench for Geospatial Models and Agents">Workbench for Geospatial Models and Agents</span><span data-en="In development · Not yet released">In development · Not yet released</span></span></a></aside>
- <footer><span>© 2026 EonLociMap contributors</span><a href="https://github.com/guotao0628/EonLociMap">GitHub ↗</a><a href="https://github.com/guotao0628/EonLociMap-website" data-en="Website source">Website source</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">Third-party notices</a><div class="credit"><span data-en="Website">Website</span> v0.1.0 · <span data-en="Maintainer Guo Tao">Maintainer Guo Tao</span> <a href="mailto:guotao3s@163.com">guotao3s@163.com</a></div></footer>
- <script>(()=>{const b=document.getElementById('toggle'),n=document.getElementById('menu'),th=document.getElementById('theme');
- const family=document.querySelector('.family')
- family.addEventListener('toggle',()=>{if(family.open)toggle(false)})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&family.open){family.open=false;family.querySelector('summary').focus()}
- })
- for(const event of ['click','focusin'])document.addEventListener(event,e=>{
-  if(!family.contains(e.target))family.open=false
- })
- function toggle(v){n.classList.toggle('open',v);b.setAttribute('aria-expanded',v)}b.onclick=()=>toggle(!n.classList.contains('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains("open")){toggle(false);b.focus()}});document.addEventListener('click',e=>{if(!b.contains(e.target))toggle(false)});const root=document.documentElement;let stored;try{stored=localStorage.getItem('eonloci-theme')}catch{};if(stored==='dark'||stored==='light')root.dataset.theme=stored;th.onclick=()=>{const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('eonloci-theme',root.dataset.theme)}catch{}}})()</script></body></html>
+ <footer><span>© 2026 EonLociMap contributors</span><a href="https://github.com/guotao0628/EonLociMap">GitHub ↗</a><a href="https://github.com/guotao0628/EonLociMap-website" data-en="Website source">Website source</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">Third-party notices</a><div class="credit"><span data-en="Website">Website</span> v0.1.1 · <span data-en="Maintainer Guo Tao">Maintainer Guo Tao</span> <a href="mailto:guotao3s@163.com">guotao3s@163.com</a></div></footer>
+ <script>"use strict";
+(() => {
+    const button = document.getElementById('toggle');
+    const menu = document.getElementById('menu');
+    const theme = document.getElementById('theme');
+    const family = document.querySelector('.family');
+    function toggle(open) {
+        menu.classList.toggle('open', open);
+        button.setAttribute('aria-expanded', String(open));
+    }
+    button.onclick = () => toggle(!menu.classList.contains('open'));
+    family.addEventListener('toggle', () => { if (family.open)
+        toggle(false); });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape')
+            return;
+        if (family.open) {
+            family.open = false;
+            family.querySelector('summary')?.focus();
+        }
+        else if (menu.classList.contains('open')) {
+            toggle(false);
+            button.focus();
+        }
+    });
+    for (const event of ['click', 'focusin'])
+        document.addEventListener(event, e => {
+            if (!(e.target instanceof Node))
+                return;
+            if (!family.contains(e.target))
+                family.open = false;
+            if (event === 'click' && !button.contains(e.target))
+                toggle(false);
+        });
+    const root = document.documentElement;
+    try {
+        const stored = localStorage.getItem('eonloci-theme');
+        if (stored === 'dark' || stored === 'light')
+            root.dataset.theme = stored;
+    }
+    catch { }
+    theme.onclick = () => {
+        const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try {
+            localStorage.setItem('eonloci-theme', root.dataset.theme);
+        }
+        catch { }
+    };
+})();
+</script></body></html>

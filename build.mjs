@@ -46,42 +46,44 @@ const dateline=file('dateline.geojson')
 const observations=file('maps.geojson')
 const {header,footer}=shell('',false,mark)
 const adapter=file('map.js').toString().replaceAll('\r\n','\n').replace('export async','async')
+const clients=['host','home','navigation','filter']
 function compileHost(){
  const dir=mkdtempSync(join(tmpdir(),'eonloci-site-'))
  try{
   write(join(dir,'map.d.ts'),file('map.d.ts'))
-  write(join(dir,'host.ts'),read('src/host.ts'))
+  for(const name of clients)write(join(dir,name+'.ts'),read('src/'+name+'.ts'))
   write(join(dir,'tsconfig.json'),JSON.stringify({
-   compilerOptions:{strict:true,target:'ES2022',module:'ES2022',moduleResolution:'Bundler',moduleDetection:'legacy',lib:['DOM','ES2022'],newLine:'lf',types:[],noEmitOnError:true},
-   files:['host.ts']
+   compilerOptions:{strict:true,target:'ES2022',module:'ES2022',moduleResolution:'Bundler',moduleDetection:'legacy',lib:['DOM','DOM.Iterable','ES2022'],newLine:'lf',types:[],noEmitOnError:true},
+   files:clients.map(name=>name+'.ts')
   }))
   const tsc=process.env.TSC
   const args=['--project',dir]
   if(tsc)execFileSync(tsc,args,{stdio:'inherit'})
   else execFileSync(process.execPath,['node_modules/typescript/bin/tsc',...args],{stdio:'inherit'})
-  return read(join(dir,'host.js'),'utf8')
+  return Object.fromEntries(clients.map(name=>[name,read(join(dir,name+'.js'),'utf8')]))
  }finally{
-  for(const name of ['host.ts','host.js','map.d.ts','tsconfig.json']){
+  for(const name of [...clients.flatMap(n=>[n+'.ts',n+'.js']),'map.d.ts','tsconfig.json']){
    const path=join(dir,name)
    if(existsSync(path))unlinkSync(path)
   }
   rmdirSync(dir)
  }
 }
-const host=compileHost()
+const {host,home,navigation,filter}=compileHost()
+const shared=html=>html.replace('NAVIGATION_SCRIPT',()=>navigation).replace('FILTER_SCRIPT',()=>filter)
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('SITE_ALTERNATES',alternates(''))
  .replace('SITE_HEADER',()=>header).replace('SITE_FOOTER',()=>footer)
  .replace('SITE_CSS',()=>css)
  .replaceAll('ENGINE_VERSION',version).replaceAll('REPO',repo)
  .replaceAll('MARK',mark).replace('\nSDK\n',()=> '\n'+adapter+'\n')
- .replace('HOST_SCRIPT',()=>host)
+ .replace('HOME_SCRIPT',()=>home+'\n'+host)
  .replace('MAPS_BYTES',observations.toString('base64'))
  .replace('DATELINE_BYTES',dateline.toString('base64'))
  .replace('FIXTURE',sample.toString('base64')).replace('BINARY',wasm.toString('base64'))
 if(!html.includes('async function createMap')||!html.includes('v'+version))throw Error('Invalid web preview')
 mkdirSync('docs',{recursive:true})
-write('docs/index.html',html)
+write('docs/index.html',shared(html))
 for(const x of [0,1]){
  mkdirSync('docs/tiles/1/'+x,{recursive:true})
  for(const y of [0,1]){
@@ -92,7 +94,7 @@ for(const x of [0,1]){
  }
 }
 for(const [id] of routes)for(const en of [false,true]){
- const output=page(id,en,mark,version,metrics)
+ const output=shared(page(id,en,mark,version,metrics))
  write('docs/'+id+(en?'-en':'')+'.html',output)
 }
 for(const f of ['mark.svg','site.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
