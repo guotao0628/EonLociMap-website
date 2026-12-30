@@ -26,7 +26,7 @@ try{
     await page.fill('#filter','fitLayer')
     assert.equal(await page.locator('.method:visible').count(),1)
     await page.fill('#filter','')
-    assert.equal(await page.locator('.method:visible').count(),17)
+    assert.equal(await page.locator('.method:visible').count(),18)
    }
    if(path.startsWith('index')){
     if(width===390)await page.click('#toggle')
@@ -42,6 +42,12 @@ try{
     await page.click('#xyzReset')
     await page.waitForTimeout(250)
     assert.equal(await page.locator('#xyzCount').textContent(),'4')
+    await page.click('#xyzStop')
+    assert(await page.locator('#xyzView').isHidden())
+    assert(await page.locator('#xyzLoad').isVisible())
+    assert.equal(await page.locator('#xyzReady').textContent(),'0')
+    await page.click('#xyzLoad')
+    await page.waitForFunction(()=>document.querySelector('#xyzReady').textContent==='4')
     await page.click('#xyzRefresh')
     await page.waitForFunction(()=>document.querySelector('#xyzReady').textContent==='4')
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

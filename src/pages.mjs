@@ -35,7 +35,8 @@ const methods=[
  ['setXYZ(template | null)','切换瓦片模板或移除图源。保留镜头和矢量图层，丢弃旧图源结果。','Switch the XYZ template or pass null to remove it. Preserve the view and vectors and discard old responses.'],
  ['refreshXYZ()','清空当前实例瓦片缓存，重新请求可见区域。浏览器仍可使用 HTTP 缓存。','Clear this map’s tile cache and reload visible tiles. Browser HTTP caching still applies.'],
  ['tileStats()','获取当前图源的请求、重试、取消与淘汰次数，以及排队、活动、失败、缓存数量和估算字节。','Read request, retry, cancellation and eviction counters along with queued, active, failed and cached tiles and estimated bytes.'],
- ['destroy()','释放监听器、缓存与待绘制任务。组件卸载时调用。','Release listeners, cached tiles and pending draws on unmount.']
+ ['resize()','在下一帧读取画布尺寸。多次通知会合并。零宽高时暂停绘制，恢复后自动刷新。','Read layout on the next frame. Repeated calls coalesce. A zero-size canvas pauses drawing until it becomes visible.'],
+ ['destroy()','释放监听器、请求与缓存，恢复画布属性。可以重复销毁，其他方法在销毁后抛出错误。','Release listeners, requests and caches and restore canvas attributes. Safe to repeat. Other calls throw after teardown.']
 ]
 export function page(id,en,mark,version,metrics){
  const {t,header,footer,home,link}=shell(id,en,mark)
@@ -82,7 +83,7 @@ export function page(id,en,mark,version,metrics){
  '<rect width="300" height="130" fill="#bfe3ea"/><path d="M150 0V130" stroke="#336775" stroke-dasharray="4 5"/><path d="M28 90Q150 -9 272 90" fill="none" stroke="#d64f2a" stroke-width="5"/><circle cx="28" cy="90" r="7" fill="#113f41"/><circle cx="272" cy="90" r="7" fill="#113f41"/>'
  ][i]+'</svg>'
  body=grid(...['river','hole','cross'].map((k,i)=>tile(art(i)+['01 / LAYERS','02 / POLYGON','03 / MULTIPOINT'][i],t(['滨河街区','带孔地块','跨越 180°'][i],['River district','Parcel with a hole','Across 180°'][i]),t(['切换图层，观察点击结果随顺序变化。','检查内环和外环的拾取差异。','查看跨日期变更线的短航线。'][i],['Reorder layers and inspect the overlap.','Compare the inner and outer rings.','Fit a short route across the antimeridian.'][i]),demo(k))))
- +section(t('编号瓦片与重复世界','Numbered tiles and world copies'),t('加载后左右拖动，查看重复的 0 至 3 号瓦片。初始化只请求四张。按复位会保留缓存，按刷新瓦片会重新加载。','Load the example, then pan horizontally across tiles 0 to 3. Only four images are requested initially. Reset keeps the cache. Refresh reloads the tiles.'),btn(home+'#xyz',t('查看请求计数','Inspect request counts')))
+ +section(t('组件挂载与编号瓦片','Host lifecycle and numbered tiles'),t('挂载地图，左右拖动 0 至 3 号瓦片。复位保留缓存，刷新会重新加载。卸载后再次挂载，检查同一画布能否重新显示四张瓦片。','Mount the map and pan across tiles 0 to 3. Reset keeps the cache and Refresh reloads it. Unmount and mount again to load four fresh tiles on the same canvas.'),btn(home+'#xyz',t('试用挂载和卸载','Try mounting a map')))
  +section(t('六类几何与长 ID','Six geometry types and long IDs'),t('单击西站，核对字符串 ID 90071992547409931234。点击跨日期线地块的洞，确认没有命中，再试试两侧的多部件要素。','Select the western station and check its string ID 90071992547409931234. The hole across the antimeridian should give no hit. Inspect the multipart features on either side.'),demo('six')+'　<a href="dateline.geojson" download>dateline.geojson ↓</a>')
  +section(t('试用自己的数据','Try your own data'),t('使用 WGS84 经度、纬度顺序。网页文件和序列化命令各限 8 MiB，接近上限时请先拆分数据。超出安全整数范围的 ID 需存为字符串。','Use WGS84 longitude, latitude. The file and the serialized command each have an 8 MiB limit. Split large files and use strings for IDs outside the safe integer range.'),btn(home+'#map',t('打开地图','Go to map'))+'　<a href="river.geojson" download>river.geojson ↓</a>')
  }
@@ -110,6 +111,7 @@ map.addGeoJSON('sites', {
 map.fitLayer('sites')
 </script>`)+btn(link('api'),t('查阅接口','Explore the API')))
  +section(t('04　试用 XYZ 瓦片','04　Try XYZ tiles'),t('两个压缩包都提供第 1 级的四张编号图片。Windows 端在解压目录运行下方命令。按 R 刷新，空格复位。Web 端打开上一步的 index.html，点击“编号瓦片”。','Both archives include four numbered images at zoom 1. Run this command from the unpacked Windows folder. Press R to refresh and Space to reset. On the web, open index.html over HTTP and choose XYZ tiles.'),pre('.\\eonloci-map.exe --xyz "tiles/{z}/{x}/{y}.png"')+btn(home+'#xyz',t('在线试用','Try online')))
+ +section(t('05　接入宿主组件','05　Integrate with your host'),t('Web SDK 的 index.html 提供挂载和卸载按钮。查看 example.ts，了解如何为每次挂载创建 AbortController，在组件退出时调用 abort()。页面中多个地图需要独立画布。','Open the Web SDK index.html to try the mount and unmount controls. In example.ts, each mount owns an AbortController. The host calls abort() on teardown. Give each map a separate canvas.'),btn(home+'#xyz',t('在线试用','Try online'))+'　<a href="'+source+'/web/example.ts">example.ts ↗</a>')
  +section(t('排查空白地图','Troubleshoot a blank map'),t('确认 canvas 的高度不为零，检查 map.js 和 WASM 请求是否成功。自定义图层不可见时，核对经纬度顺序并调用 fitLayer。首页示例可直接离线打开，SDK 模块示例需 HTTP 服务。','Check that the canvas has height and both JS and WASM requests succeed. Check longitude before latitude and use fitLayer. The standalone homepage works offline. The SDK module example requires HTTP.'))
  +section(t('常见问题','FAQ'),t('关于数据、格式和运行环境的常见疑问。','Common questions about data, formats and runtime.'),'<div class="faq">'
  +'<details><summary>'+t('我的 GeoJSON 文件会上传到服务器吗？','Will my GeoJSON file be uploaded?')+'</summary><p>'+t('不会。官网示例和本地文件都在浏览器内解析和绘制，不会上传到 EonLociMap 服务器。只有当你自行配置 XYZ 瓦片服务时，SDK 才会请求外部瓦片。','No. The demo and your files are parsed and rendered in the browser. Nothing is uploaded to EonLociMap servers. External tiles are requested only if you configure an XYZ service.')+'</p></details>'
@@ -121,7 +123,7 @@ map.fitLayer('sites')
  }
  if(id==='api'){
  title=t('Web SDK 接口','Web SDK reference')
- intro=t('一个异步工厂和 16 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 16 instance methods. Each canvas owns a WebAssembly instance.')
+ intro=t('一个异步工厂和 17 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 17 instance methods. Each canvas owns a WebAssembly instance.')
  body=section(t('初始化选项','Initialization options'),t('center 为 [经度, 纬度]，默认 [120,30]。zoom 默认 12。blank 设为 true 时使用纯色背景。xyz 接受 256 像素的 Web 墨卡托瓦片模板。','center is [longitude, latitude], default [120,30]. zoom defaults to 12. blank starts with a plain background. xyz accepts a 256 px Web Mercator tile template.'),
  pre(`const map = await createMap(canvas, bytes, {
   center: [120, 30], zoom: 12,
@@ -130,6 +132,17 @@ map.fitLayer('sites')
   onPick: hit => console.log(hit?.properties),
   onError: url => console.warn(url)
 })`)+note(t('onView 在绘制后收到中心和缩放级别。onPick 接收 Hit 或 null。onError 提供加载失败的瓦片 URL。使用第三方瓦片时请遵守其授权和署名要求。','onView receives center and zoom after rendering. onPick receives a Hit or null. onError receives failed tile URLs. Follow provider licensing and attribution terms.')))
+ +section(t('TypeScript 与组件卸载','TypeScript and host cleanup'),t('每个画布只允许一个挂载。传入可选的 signal 可取消正在初始化的地图，或销毁已经挂载的实例。取消后等待中的 Promise 会拒绝。移除 DOM 节点时需主动清理。','A canvas can have one pending or active map. An optional signal cancels setup or destroys a mounted instance. Pending setup rejects on cancellation. Dispose explicitly when removing the element.'),
+ pre(`import {createMap, type MapView} from './map.js'
+
+function attach(canvas: HTMLCanvasElement, bytes: Uint8Array) {
+  const owner = new AbortController()
+  let view: MapView | undefined
+  const ready = createMap(canvas, bytes, {signal: owner.signal})
+    .then(map => { if (!owner.signal.aborted) view = map })
+    .catch(error => { if (!owner.signal.aborted) throw error })
+  return {ready, resize: () => view?.resize(), dispose: () => owner.abort()}
+}`)+note(t('先注册 dispose，再等待 ready。布局由 ResizeObserver 监听。pick 从左上角计量，zoom 的锚点从中心计量。两者都使用 CSS 像素。','Register dispose before awaiting ready. ResizeObserver tracks layout. Measure pick from the top left and the zoom anchor from the center, both in CSS pixels.'))+btn(home+'#xyz',t('查看卸载与重挂','Try unmounting'))+'　<a href="'+source+'/web/map.ts">'+t('SDK 源码','SDK source')+' ↗</a>')
  +section(t('XYZ 瓦片与缓存','XYZ tile cache'),t('下例使用包内第 1 级图片。每个实例默认并发 8 个请求，短暂错误最多重试 2 次。缓存同时限制为 512 张和 128 MiB 解码像素估算值，优先移除最久未用的不可见项。','This example uses the zoom 1 images from the SDK. Each map defaults to eight concurrent requests and two retries for temporary failures. The cache holds up to 512 tiles and an estimated 128 MiB of decoded pixels. It removes the least recently used offscreen tiles first.'),
  pre(`const viewer = await createMap(canvas, bytes, {
   xyz: './tiles/{z}/{x}/{y}.png', center: [0, 0], zoom: 1,
@@ -145,7 +158,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  }
  if(id==='bench'){
  title=t('功能回归与性能','Regression and performance')
- intro=t('查看本版瓦片请求、GeoJSON 校验与街区画面对比。万点图层保留 alpha.1 与 alpha.2 的历史数据。','Review XYZ requests, GeoJSON validation and district rendering. The 10,000-point timings are historical results for alpha.1 and alpha.2.')
+ intro=t('核对 Web SDK 的挂载与卸载、瓦片请求、GeoJSON 和街区画面。万点性能数据仍为 alpha.1 与 alpha.2 的历史对比。','Review map lifecycle, XYZ, GeoJSON and district rendering. The 10,000-point timings compare alpha.1 and alpha.2.')
  const m=metrics
  const perf=m.points
  const cells=(arr,scale=1)=>arr.map(x=>(x*scale).toFixed(3)).join(' / ')
@@ -157,6 +170,10 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
    timing(t('平移绘制','Pan & draw'),'render','ms',1)+timing(t('命中','Hit'),'hit','µs',1000)+timing(t('未命中','Miss'),'miss','µs',1000)+timing(t('加载','Load'),'load','ms',1)+
    '<tr><td>'+t('峰值内存','Peak memory')+' (MiB)</td><td>'+(before.peakBytes/1048576).toFixed(2)+'</td><td>'+(after.peakBytes/1048576).toFixed(2)+'</td></tr></tbody></table></div></article>'
  }).join('')
+ const lifecycle=section(t('Web SDK 与宿主生命周期','Web SDK host lifecycle')+' · v'+version,t('在 Windows x64 的 Edge 中分别模拟 DPR 1 和 2。每轮先完成绘制，再交替调用 abort() 和 destroy()。','Edge on Windows x64 simulated DPR 1 and 2. Each map rendered before teardown, alternating between abort() and destroy().'),
+ grid(tile('01 / MOUNT',t('每组 100 次','100 cycles per scale'),t('两组卸载后均为 0 次残余回调。取消初始化后可立即重新挂载。','No residual callbacks at either scale. After cancellation, the canvas accepted a new mount immediately.')),
+ tile('02 / REQUESTS',t('8 个请求全部取消','8 of 8 cancelled'),t('每组模拟 8 个在途请求。隐藏和卸载后全部取消，销毁后不再重试。','Each run cancelled all eight simulated pending requests across hiding and teardown. No retries followed disposal.')),
+ tile('03 / VIEW',t('30 次通知合并为 1 帧','30 calls, one frame'),t('验证零宽高、恢复布局、拖动取消、失焦和滚轮锚点。画布每轴上限为 4096 像素。','Tested zero sizes, layout recovery, pointer cancellation, focus loss and wheel anchoring. The canvas limit is 4096 px per axis.')))+btn(home+'#xyz',t('试用组件','Try the demo'))+'　<a href="'+source+'/web/lifecycle.ts">'+t('测试源码','Test source')+' ↗</a>')
  const xyz=section(t('XYZ 请求与缓存','XYZ requests and caching')+' · v'+version,t('在 960 × 600 画面中，8 个绘制位置合并为 4 次请求。Windows 与 Edge 在 DPR 1、2 下的 576,000 个像素全部一致，浏览器透明区域按白底比较。','Eight placements in a 960 × 600 frame needed four requests. All 576,000 pixels matched between Windows and Edge at DPR 1 and 2 after compositing transparency over white.'),
  grid(tile('01 / HTTP 503',t('4 张全部恢复','All four recovered'),t('本机服务模拟每张首次失败。两端各发出 8 次请求，4 次重试后全部恢复。同源 404 零重试。','A local server failed each first request. Each target recovered all tiles in eight attempts, including four retries. Same-origin 404 responses had no retries.')),
  tile('02 / CACHE',t('1 MiB → 256 KiB','1 MiB → 256 KiB'),t('四张 256 像素瓦片合计 1 MiB。预算降低到 256 KiB 时仅保留一张，不反复换入换出。仅统计缓存像素。','Four 256 px tiles total 1 MiB. A 256 KiB budget retained one tile without repeated reloads. These figures count cached pixels only.')),
@@ -173,7 +190,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  const a=[...values].sort((a,b)=>a-b)
  return '<article class="tile kpi"><small>'+name+' · '+label+'</small><strong class="num">'+((a[29]+a[30])/2).toFixed(3)+' ms</strong><p>P95　'+a[56].toFixed(3)+' ms</p></article>'
  }
- body=xyz+regression+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
+ body=lifecycle+xyz+regression+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
  +section(t('测试环境和方法','Environment and method'),esc(m.cpu)+' · Windows x64 · Node.js '+m.node+' · v'+version+' · 960 × 600',
  '<p>'+t('每项预热 10 次，再连续计时 60 次。绘制测量 WASM 生成一帧的耗时，不含下载、编译、DOM 和屏幕合成。拾取测量对 3 号站的调用，包括 JSON 编解码。P95 取排序后第 57 项。','Each test warms up ten times before 60 timed calls. Draw measures one WASM frame excluding downloads, compilation, DOM and compositing. Picking measures station 3 including JSON encoding and decoding. P95 is the 57th sorted value.')+'</p><p>'+t('另外读取 Windows 离屏帧并与 WASM 帧逐像素比较，任一通道不同计为一个不同像素。','A separate comparison counts each pixel with any RGBA channel difference between the Windows and WASM offscreen frames.')+'</p>')
  +section(t('复现街区测试','Reproduce the district test'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
@@ -191,10 +208,11 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  if(id==='roadmap'){
  title=t('版本与开发路线','Releases and roadmap')
  intro=t('以完整标签选择预览包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
- body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('Windows 和 Web 支持 XYZ 瓦片合并请求、限次重试与缓存控制。下载后可离线试用编号瓦片。','Windows and Web share XYZ request deduplication, bounded retries and cache controls. Both downloads include offline numbered tiles.'),btn(home+'#download',t('下载与校验','Download and verify')))
+ body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('Web SDK 使用 TypeScript，新增取消挂载与显式尺寸刷新。附带可运行的组件示例。Windows 功能沿用上版。','The TypeScript Web SDK supports cancellable mounts and explicit resizing, with a runnable example. Windows keeps the previous feature set.'),btn(home+'#download',t('下载与校验','Download and verify')))
  +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期预览包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent previews to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
- +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('XYZ 请求调度、图源切换、内存缓存与父图回退。','XYZ scheduling, source switching, memory cache and parent tile fallback.')+'</td><td>'+t('请配套更新 JS 与 WASM，回退前移除新增调用。','Update JS and WASM together. Remove new calls before rollback.')+'</td></tr>'
- +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.3">v0.1.0-alpha.3</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('校验 GeoJSON 线和多边形环，保留原始 ID 和图层顺序。','Checks GeoJSON lines and polygon rings, preserving feature IDs and layer order.')+'</td><td>'+t('仅供开发测试，先检查旧文件中的相接环。','Developer testing only. Review touching rings in older files.')+'</td></tr>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('TypeScript、signal、resize() 和宿主卸载。','TypeScript, signal, resize() and host teardown.')+'</td><td>'+t('同一画布先卸载再挂载，JS 与 WASM 配套更新。','Dispose before reusing a canvas. Update JS and WASM together.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.4">v0.1.0-alpha.4</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('XYZ 请求调度、图源切换、内存缓存与父图回退。','XYZ scheduling, source switching, memory cache and parent tile fallback.')+'</td><td>'+t('请配套更新 JS 与 WASM，回退前移除新增调用。','Update JS and WASM together. Remove new calls before rollback.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.3">v0.1.0-alpha.3</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('校验 GeoJSON 线和多边形环，保留原始 ID 和图层顺序。','Checks GeoJSON lines and polygon rings, preserving feature IDs and layer order.')+'</td><td>'+t('仅供开发测试，先检查旧文件中的相接环。','Developer testing only. Review touching rings in older files.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.2">v0.1.0-alpha.2</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('万点图层索引、绘制缓冲复用与内存优化。','Point layer indexing, reusable buffers and memory improvements.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.1">v0.1.0-alpha.1</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('本地 GeoJSON、图层样式、多部件拾取和跨日期变更线定位。','Local GeoJSON, layer styling, multipart picking and antimeridian fitting.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
  +'<tr><td><code>v0.2.0</code></td><td>'+t('已撤回','Withdrawn')+'</td><td>'+t('早期二维地图开发预览。','Earlier preview of the 2D map engine.')+'</td><td>'+t('请勿使用，回退到 v'+version+'。','Do not use; roll back to v'+version+'.')+'</td></tr>'
@@ -209,7 +227,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  tile('M15 / MOBILE',t('移动端真机验证','Mobile device tests'),t('分别在 iOS 和 Android 验证触控与后台恢复。中端设备 720p 连续运行 30 分钟，目标帧间隔 P95 不超过 33 ms。','Test gestures and resume on iOS and Android. Target a P95 frame interval of 33 ms or less over 30 minutes at 720p on midrange devices.')),
  tile('2D / FALLBACK',t('三端降级','Fallback on every platform'),t('三维不可用时报告原因，保留二维图层和选择。默认二维应用无需加载模型与地形。','Report why 3D is unavailable and preserve 2D layers and selection. Default 2D apps need no terrain or model downloads.')))
  +note(t('三维与移动端属于长期规划，当前 v'+version+' 仍为二维开发预览，不包含地形、模型或移动端 SDK。','3D and mobile are long-term plans. The current v'+version+' remains a 2D developer preview without terrain, models or mobile SDKs.')))
- +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('浏览器组件反复挂载和销毁、像素密度、尺寸切换与手势取消。','Repeated browser mounts and teardown, pixel density, resizing and gesture cancellation.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
+ +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('验证地图数据交换时的坐标参考、要素 ID、属性和数据版本。','Validate coordinate references, feature IDs, properties and dataset versions during interchange.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
  +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))
  }
  const url='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'-en':'')+'.html'

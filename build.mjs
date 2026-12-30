@@ -1,4 +1,8 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
+import {mkdtempSync,unlinkSync,rmdirSync,existsSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {page,routes,shell,repo} from './src/pages.mjs'
 const metrics=JSON.parse(read('src/metrics.json','utf8'))
@@ -40,11 +44,35 @@ const sample=file('river.geojson')
 const dateline=file('dateline.geojson')
 const {header,footer}=shell('',false,mark)
 const adapter=file('map.js').toString().replaceAll('\r\n','\n').replace('export async','async')
+function compileHost(){
+ const dir=mkdtempSync(join(tmpdir(),'eonloci-site-'))
+ try{
+  write(join(dir,'map.d.ts'),file('map.d.ts'))
+  write(join(dir,'host.ts'),read('src/host.ts'))
+  write(join(dir,'tsconfig.json'),JSON.stringify({
+   compilerOptions:{strict:true,target:'ES2022',module:'ES2022',moduleResolution:'Bundler',moduleDetection:'legacy',lib:['DOM','ES2022'],newLine:'lf',types:[],noEmitOnError:true},
+   files:['host.ts']
+  }))
+  const tsc=process.env.TSC
+  const args=['--project',dir]
+  if(tsc)execFileSync(tsc,args,{stdio:'inherit'})
+  else execFileSync(process.execPath,['node_modules/typescript/bin/tsc',...args],{stdio:'inherit'})
+  return read(join(dir,'host.js'),'utf8')
+ }finally{
+  for(const name of ['host.ts','host.js','map.d.ts','tsconfig.json']){
+   const path=join(dir,name)
+   if(existsSync(path))unlinkSync(path)
+  }
+  rmdirSync(dir)
+ }
+}
+const host=compileHost()
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('SITE_HEADER',()=>header).replace('SITE_FOOTER',()=>footer)
  .replace('SITE_CSS',()=>css)
  .replaceAll('ENGINE_VERSION',version).replaceAll('REPO',repo)
  .replaceAll('MARK',mark).replace('\nSDK\n',()=> '\n'+adapter+'\n')
+ .replace('HOST_SCRIPT',()=>host)
  .replace('DATELINE_BYTES',dateline.toString('base64'))
  .replace('FIXTURE',sample.toString('base64')).replace('BINARY',wasm.toString('base64'))
 if(!html.includes('async function createMap')||!html.includes('v'+version))throw Error('Invalid web preview')

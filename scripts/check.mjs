@@ -47,8 +47,11 @@ for(const x of [0,1])for(const y of [0,1])assert(existsSync('docs/tiles/1/'+x+'/
 for(const lang of ['','-en']){
  const bench=read('docs/bench'+lang+'.html','utf8')
  assert(bench.includes('v'+data.version+'/web/tiles.mjs'))
+ assert(bench.includes('v'+data.version+'/web/lifecycle.ts'))
+ assert(index.includes('id="xyzStop"') && index.includes('function setupTileExample('))
+ assert(!index.includes('HOST_SCRIPT'))
  const api=read('docs/api'+lang+'.html','utf8')
- for(const method of ['setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
+ for(const method of ['resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html')
