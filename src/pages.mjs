@@ -1,3 +1,4 @@
+import {family,alternates,base} from './family.mjs'
 import {readFileSync as read} from 'node:fs'
 export const routes=[
  ['product','产品','Product'],['scenarios','应用场景','Use cases'],['examples','示例','Examples'],['guide','快速开始','Start'],['api','API','API'],['bench','性能','Benchmarks'],['community','社区','Community'],['roadmap','版本','Releases']]
@@ -7,15 +8,25 @@ export function shell(id,en,mark){
  const t=(zh,eng)=>en?eng:zh
  const home='index.html'+(en?'?lang=en':'')
  const link=(key)=>key+(en?'-en':'')+'.html'
- const header=`<a class="skip" href="#content">${t('跳至正文','Skip to content')}</a><header><a class="brand" href="${home}"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,${mark}">EonLociMap</a>
+ const group=family(en,mark,id)
+ const header=`<a class="skip" data-en="Skip to content" href="#content">${t('跳至正文','Skip to content')}</a><header><div class="identity"><a class="brand" href="${home}"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,${mark}">EonLociMap</a>${group.menu}</div>
  <nav class="menu" id="menu">${routes.map(([key,z,e])=>`<a href="${link(key)}" data-page="${key}" data-en="${e}" ${id===key?'aria-current="page"':''}>${t(z,e)}</a>`).join('')}<a class="mobile-download" href="${home}#download" data-en="Download">${t("下载","Download")} ↓</a></nav>
  <div class="end"><a class="primary" href="${home}#download" data-en="Download">${t('下载','Download')}</a>
  ${id?'<a id="lang" href="'+id+(en?'':'-en')+'.html">'+t('EN','中文')+'</a>':'<button id="lang">EN</button>'}
  <button id="theme" aria-label="切换主题 / Toggle theme">◐</button>
  <button id="toggle" aria-label="导航 / Menu" aria-expanded="false" aria-controls="menu">☰</button></div></header>`
- const footer=`<aside class="related"><strong data-en="Explore the projects">${t('相关项目','Explore the projects')}</strong><a href="https://guotao0628.github.io/EonLociDB-website/" data-en="EonLociDB · Spatiotemporal database ↗">${t('EonLociDB · 时空数据库','EonLociDB · Spatiotemporal database')} ↗</a><a href="https://guotao0628.github.io/GeoAgent-Studio/" data-en="GeoAgentBuddy · Geospatial agents ↗">${t('GeoAgentBuddy · 地理智能体','GeoAgentBuddy · Geospatial agents')} ↗</a></aside>
- <footer><span>© 2026 EonLociMap contributors</span><a href="${repo}">GitHub ↗</a><a href="${repo}-website" data-en="Website source">${t('官网源码','Website source')}</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">${t('第三方声明','Third-party notices')}</a></footer>
- <script>(()=>{const b=document.getElementById('toggle'),n=document.getElementById('menu'),th=document.getElementById('theme');function toggle(v){n.classList.toggle('open',v);b.setAttribute('aria-expanded',v)}b.onclick=()=>toggle(!n.classList.contains('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains("open")){toggle(false);b.focus()}});document.addEventListener('click',e=>{if(!b.contains(e.target))toggle(false)});const root=document.documentElement;let stored;try{stored=localStorage.getItem('eonloci-theme')}catch{};if(stored==='dark'||stored==='light')root.dataset.theme=stored;th.onclick=()=>{const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('eonloci-theme',root.dataset.theme)}catch{}}})()</script>`
+ const footer=`${group.related}
+ <footer><span>© 2026 EonLociMap contributors</span><a href="${repo}">GitHub ↗</a><a href="${repo}-website" data-en="Website source">${t('官网源码','Website source')}</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">${t('第三方声明','Third-party notices')}</a>${group.credit}</footer>
+ <script>(()=>{const b=document.getElementById('toggle'),n=document.getElementById('menu'),th=document.getElementById('theme');
+ const family=document.querySelector('.family')
+ family.addEventListener('toggle',()=>{if(family.open)toggle(false)})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&family.open){family.open=false;family.querySelector('summary').focus()}
+ })
+ for(const event of ['click','focusin'])document.addEventListener(event,e=>{
+  if(!family.contains(e.target))family.open=false
+ })
+ function toggle(v){n.classList.toggle('open',v);b.setAttribute('aria-expanded',v)}b.onclick=()=>toggle(!n.classList.contains('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains("open")){toggle(false);b.focus()}});document.addEventListener('click',e=>{if(!b.contains(e.target))toggle(false)});const root=document.documentElement;let stored;try{stored=localStorage.getItem('eonloci-theme')}catch{};if(stored==='dark'||stored==='light')root.dataset.theme=stored;th.onclick=()=>{const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('eonloci-theme',root.dataset.theme)}catch{}}})()</script>`
  return {header,footer,home,link,t}
 }
 const methods=[
@@ -230,8 +241,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('验证地图数据交换时的坐标参考、要素 ID、属性和数据版本。','Validate coordinate references, feature IDs, properties and dataset versions during interchange.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
  +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))
  }
- const url='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'-en':'')+'.html'
- const altUrl='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'':'-en')+'.html'
+ const url=base+id+(en?'-en':'')+'.html'
  const jsonLd=JSON.stringify({'@context':'https://schema.org','@type':'WebPage','name':title+' · EonLociMap','description':intro,'url':url,'inLanguage':lang,'isPartOf':{'@type':'WebSite','name':'EonLociMap','url':'https://guotao0628.github.io/EonLociMap-website/'}})
- return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · EonLociMap</title><meta name="description" content="${intro}"><link rel="canonical" href="${url}"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="alternate" hreflang="${en?'zh-CN':'en'}" href="${altUrl}"><meta property="og:type" content="website"><meta property="og:site_name" content="EonLociMap"><meta property="og:title" content="${title} · EonLociMap"><meta property="og:description" content="${intro}"><meta property="og:url" content="${url}"><meta property="og:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><meta property="og:locale" content="${en?'en_US':'zh_CN'}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title} · EonLociMap"><meta name="twitter:description" content="${intro}"><meta name="twitter:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><script type="application/ld+json">${jsonLd}</script></head><body>${header}<main id="content" class="doc"><small> EONLOCIMAP　/　${id.toUpperCase()}　/　v${version}</small><h1>${title}</h1><p class="intro">${intro}</p>${body}</main>${footer}</body></html>`
+ return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · EonLociMap</title><meta name="description" content="${intro}"><link rel="canonical" href="${url}"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css">${alternates(id)}<meta property="og:type" content="website"><meta property="og:site_name" content="EonLociMap"><meta property="og:title" content="${title} · EonLociMap"><meta property="og:description" content="${intro}"><meta property="og:url" content="${url}"><meta property="og:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><meta property="og:locale" content="${en?'en_US':'zh_CN'}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title} · EonLociMap"><meta name="twitter:description" content="${intro}"><meta name="twitter:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><script type="application/ld+json">${jsonLd}</script></head><body>${header}<main id="content" class="doc"><small> EONLOCIMAP　/　${id.toUpperCase()}　/　v${version}</small><h1>${title}</h1><p class="intro">${intro}</p>${body}</main>${footer}</body></html>`
 }

@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EonLociMap · 二三维一体化前端底层库</title>
 <meta name="description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维预览，三维与移动 SDK 正在规划。">
+SITE_ALTERNATES
 <link rel="canonical" href="https://guotao0628.github.io/EonLociMap-website/">
 <link rel="icon" href="data:image/svg+xml;base64,MARK">
 <meta property="og:type" content="website">
@@ -34,9 +35,9 @@ SITE_CSS
 </head>
 <body>
 SITE_HEADER
-<main id="content"><section class="hero"><div><div class="tag" data-en="vENGINE_VERSION  /  WEB PREVIEW">vENGINE_VERSION　/　网页预览</div>
-<h1 data-en="2D and 3D<br><em>map library</em>">二三维一体化<br><em>前端底层库</em></h1>
-<p data-en="Build maps for desktop, web and mobile. Try 2D GeoJSON on Windows or in your browser today. Globe views and native mobile SDKs are planned.">EonLociMap 面向桌面、Web 和移动应用。当前可在 Windows 和浏览器中查看二维 GeoJSON 地图。三维地球和原生移动 SDK 尚在规划中。</p>
+<main id="content"><section class="hero"><div><div class="tag" data-en="vENGINE_VERSION  /  2D PREVIEW">vENGINE_VERSION　/　二维预览版</div>
+<h1 data-en="Unified 2D and 3D<br><em>Mapping Library</em>">二三维一体化<br><em>前端底层库</em></h1>
+<p data-en="Preview 2D GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.">EonLociMap 面向桌面、Web 和移动应用。当前可在 Windows 和浏览器中查看二维 GeoJSON 地图。三维地球和原生移动 SDK 尚在规划中。</p>
 <div class="actions"><button id="choose" class="btn primary" data-en="Open GeoJSON">打开 GeoJSON</button><a class="btn" href="guide.html" data-page="guide" data-en="Get started →">快速开始 →</a><a class="btn" data-page="roadmap" href="roadmap.html" data-en="3D roadmap">三维规划</a></div>
 <a class="sample" download="river.geojson" href="data:application/geo+json;base64,FIXTURE" data-en="Download the sample · river.geojson ↓">下载示例数据 · river.geojson ↓</a><small>RUST　/　WEBASSEMBLY　/　APACHE-2.0</small></div>
 <div class="map" id="map"><div class="bar"><strong>GeoJSON</strong><label><input checked id="park" type="checkbox"><span data-en="Park">公园</span></label><label><input checked id="route" type="checkbox"><span data-en="Trail">步道</span></label><label><input checked id="stops" type="checkbox"><span data-en="Stops">站点</span></label><label hidden id="fileMode"><input checked id="local" type="checkbox"><span data-en="Local layer">本地图层</span></label></div>
@@ -107,10 +108,22 @@ function inspect(hit){
  const info=hit ? (hit.id!=null?'#'+String(hit.id).slice(0,60)+' · ':'')+hit.type+' · '+(localName?JSON.stringify(p??{}).slice(0,600):(en?p.en:p.name)) : (en?'Click a feature to inspect it':'点击要素查看属性')
  $('#info').textContent=error||desc+'  /  '+info
 }
+const zhDescription=$('meta[name=description]').content
 function language(en){
 
  document.documentElement.lang=en?'en':'zh-CN'
- document.title=en?'EonLociMap · Unified 2D and 3D mapping library':'EonLociMap · 二三维一体化前端底层库'
+ document.title=en?'EonLociMap · Unified 2D and 3D Mapping Library':'EonLociMap · 二三维一体化前端底层库'
+ const canonical=$('link[hreflang="'+document.documentElement.lang+'"]').href
+ $('link[rel=canonical]').href=canonical
+ $('meta[property="og:url"]').content=canonical
+ $('meta[property="og:locale"]').content=en?'en_US':'zh_CN'
+ $('meta[property="og:locale:alternate"]').content=en?'zh_CN':'en_US'
+ const description=en?'Preview 2D GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.':zhDescription
+ for(const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=document.title
+ for(const tag of document.querySelectorAll('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=description
+ const ld=$('script[type="application/ld+json"]')
+ ld.textContent=JSON.stringify({...JSON.parse(ld.textContent),url:canonical,description,inLanguage:document.documentElement.lang})
+ document.querySelectorAll('[data-site]').forEach(a=>a.href=en?a.dataset.urlEn:a.dataset.urlZh)
  nodes.forEach(n=>n.innerHTML=en?n.dataset.en:n.dataset.zh)
  inspect(selected)
  $('#lang').textContent=en?'中文':'EN'
@@ -118,7 +131,7 @@ function language(en){
  document.querySelectorAll('.end .primary,.mobile-download').forEach(a=>a.href='#download')
  $('.brand').href='#content'
 }
-language(location.search.includes('lang=en'))
+language(new URLSearchParams(location.search).get('lang')==='en')
 $('#lang').onclick=()=>{
  language(document.documentElement.lang!=='en')
  const url=new URL(location.href)

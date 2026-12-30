@@ -26,6 +26,7 @@ npm install --no-save --no-package-lock --ignore-scripts typescript@7.0.2
 node build.mjs ./web-sdk
 node scripts/check.mjs
 node scripts/browser.cjs
+node scripts/family.cjs
 ```
 
 构建和静态检查只使用 Node.js 内置模块。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。首页支持离线使用，子页面和示例数据需保留目录结构。
@@ -37,6 +38,14 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 ```
 
 [示例中心](https://guotao0628.github.io/EonLociMap-website/examples.html) · [API](https://guotao0628.github.io/EonLociMap-website/api.html) · [性能报告](https://guotao0628.github.io/EonLociMap-website/bench.html)
+
+## 产品导航 · Product navigation
+
+官网 v0.1.0 独立于地图 SDK 的版本。页头四格按钮可切换产品，按 Esc 关闭。中英文入口保留各站的语言路径。官网维护者为郭涛（guotao3s@163.com）。
+
+[GeoAgentNEXT](https://guotao0628.github.io/GeoAgentNEXT/) · [EonLociDB](https://guotao0628.github.io/EonLociDB-website/) · [GeoAgentBuddy](https://guotao0628.github.io/GeoAgent-Studio/)
+
+The website and SDK have separate versions. Use the grid next to EonLociMap to switch products. The menu and footer use the local snapshot in src/family. No remote brand assets are required. To compare with a local GeoAgentNEXT checkout, run `node scripts/compare-brand.mjs /path/to/GeoAgentNEXT/brand`. The comparison is optional for standalone builds.
 
 ## 下载与链接检查 · Download checks
 

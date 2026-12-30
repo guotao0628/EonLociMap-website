@@ -10,8 +10,8 @@ for(const name of names){
  assert(text.includes(data.version),name)
  assert.equal((text.match(/<h1[ >]/g)||[]).length,1,name)
  for(const [,href] of text.matchAll(/href="([^"]*)"/g)){
-  if(href.startsWith('data:'))continue
-  if(href.startsWith('https://guotao0628.github.io/EonLociMap-website/')){assert(existsSync('docs/'+href.split('/').at(-1)),href);total++;continue}
+  if(href==='mailto:guotao3s@163.com'||href.startsWith('data:'))continue
+  if(href.startsWith('https://guotao0628.github.io/EonLociMap-website/')){assert(existsSync('docs/'+(new URL(href).pathname.split('/').at(-1)||'index.html')),href);total++;continue}
   if(/^https:\/\//.test(href)){external.add(href);continue}
   const u=new URL(href,'https://site.invalid/'+name)
   const file='docs'+u.pathname
@@ -54,8 +54,8 @@ for(const lang of ['','-en']){
  for(const method of ['resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
-const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html')
-assert.deepEqual(urls.sort(),names.sort())
+const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)
+assert.deepEqual(urls.sort(),[...names,'index.html?lang=en'].sort())
 assert.equal(names.length,17)
 console.log(names.length,'pages',total,'local links',external.size,'external links')
 if(process.argv.includes('--links'))console.log([...external].join('\n'))

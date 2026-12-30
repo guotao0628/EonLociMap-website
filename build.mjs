@@ -1,3 +1,4 @@
+import {alternates,base} from './src/family.mjs'
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 import {mkdtempSync,unlinkSync,rmdirSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -68,6 +69,7 @@ function compileHost(){
 }
 const host=compileHost()
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
+ .replace('SITE_ALTERNATES',alternates(''))
  .replace('SITE_HEADER',()=>header).replace('SITE_FOOTER',()=>footer)
  .replace('SITE_CSS',()=>css)
  .replaceAll('ENGINE_VERSION',version).replaceAll('REPO',repo)
@@ -99,9 +101,9 @@ write('docs/LICENSE.txt',read('LICENSE'))
 const notice='EonLociMap website\nCopyright 2026 EonLociMap contributors\nIncludes EonLociMap v'+version+' WebAssembly, JavaScript and synthetic sample data under Apache-2.0.\nSee docs/THIRD_PARTY.txt for dependency notices.\n'
 write('NOTICE',notice)
 write('docs/NOTICE.txt',notice)
-const base='https://guotao0628.github.io/EonLociMap-website/'
+
 const today=new Date().toISOString().slice(0,10)
-const urls=[{loc:base,priority:'1.0'},...routes.flatMap(([id])=>[{loc:base+id+'.html',priority:'0.8'},{loc:base+id+'-en.html',priority:'0.8'}])]
+const urls=[{loc:base,priority:'1.0'},{loc:base+'?lang=en',priority:'1.0'},...routes.flatMap(([id])=>[{loc:base+id+'.html',priority:'0.8'},{loc:base+id+'-en.html',priority:'0.8'}])]
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+u.loc+'</loc><lastmod>'+today+'</lastmod><priority>'+u.priority+'</priority></url>').join('\n')+'\n</urlset>\n'
 write('docs/sitemap.xml',sitemap)
 write('docs/robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n')
