@@ -9,9 +9,9 @@ EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化�
 双击 docs/offline.html 即可离线体验内嵌地图。在线首页从 docs/map-runtime.js 按需加载地图。模拟街区不对应实际道路。
 
 [编号瓦片示例](https://guotao0628.github.io/EonLociMap-website/#xyz)按需加载随包提供的 4 张 PNG。第 1 级水平重复，拖动时查看请求次数和缓存估算。离线运行时请保留 docs/tiles 目录。
-## v0.1.2 · 二维正式版
+## v0.1.3 · 二维正式版
 
-本版沿用 v0.1.1 的 Windows 参数和 Web 类型声明。官网包含同版本 SDK、下载包、万点拾取与稳定性结果及 [v0.1.1 回退入口](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.1)。在观测页聚焦画布后按方向键平移，按 Home 定位本页站点。
+本版沿用 v0.1.2 的 Windows 参数和 Web 类型声明。官网包含同版本 SDK、下载包、万点导入、绘制与稳定性结果及 [v0.1.2 回退入口](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.2)。在观测页聚焦画布后按方向键平移，按 Home 定位本页站点。
 
 The 2D release keeps the existing CLI and SDK interfaces. The site includes the matching SDK, downloads, point picking benchmarks and a link to the previous release. Focus the observations canvas and press Home to fit the stations.
 
@@ -23,7 +23,7 @@ The numbered XYZ example uses the four local zoom 1 tiles in the Web SDK. Unmoun
 
 ## 构建和检查 · Build and check
 
-从 [v0.1.2](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.2) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本和 TypeScript 7.0.2，在本仓库根目录执行下列命令。参数指向包含 map.js、map.d.ts、eonloci_wasm.wasm、maps.geojson、dateline.geojson、river.geojson 和 tiles/ 的解压目录。
+从 [v0.1.3](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.3) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本和 TypeScript 7.0.2，在本仓库根目录执行下列命令。参数指向包含 map.js、map.d.ts、eonloci_wasm.wasm、maps.geojson、dateline.geojson、river.geojson 和 tiles/ 的解压目录。
 
 Extract the verified Web SDK from the linked release. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and all three sample GeoJSON files.
 
@@ -65,7 +65,7 @@ Run node scripts/check.mjs to verify the sitemap, links, embedded SDK, sample an
 
 ## GeoJSON 图层 · Layer validation
 
-[六类几何与长 ID](https://guotao0628.github.io/EonLociMap-website/?demo=six#map) · [Regression script](https://github.com/guotao0628/EonLociMap/blob/v0.1.2/web/geojson.mjs)
+[六类几何与长 ID](https://guotao0628.github.io/EonLociMap-website/?demo=six#map) · [Regression script](https://github.com/guotao0628/EonLociMap/blob/v0.1.3/web/geojson.mjs)
 
 The sample is embedded for offline use. Browser checks exercise failed imports and retention of the previous layer. The seven-feature run uses the current release. The 10,000-point dataset below remains a historical comparison of alpha.1 and alpha.2.
 

@@ -115,7 +115,7 @@ map.addGeoJSON('sites', {
 }, {fill:'#e65a35', radius:10})
 map.fitLayer('sites')
 </script>`)+btn(link('api'),t('查阅接口','Explore the API')))
- +section(t('键盘操作与回退','Keyboard controls and rollback'),t('Windows 按数字键切换图层、空格复位、R 刷新瓦片、Tab 切换已配置的图源。长按只触发一次。Web 聚焦画布后用方向键平移、+ / - 缩放、Home 复位。Tab 留给页面导航。回退时恢复完整的 v0.1.1 目录。','On Windows use 1–3 for layers, Space to reset, R to refresh and Tab to cycle configured sources. Each press acts once. On the web focus the canvas and use arrows, + / - and Home. Tab stays with the page. Restore the complete v0.1.1 folder to roll back.'),btn(repo+'/releases/tag/v0.1.1',t('上一版下载','Previous downloads')))
+ +section(t('键盘操作与回退','Keyboard controls and rollback'),t('Windows 按数字键切换图层、空格复位、R 刷新瓦片、Tab 切换已配置的图源。长按只触发一次。Web 聚焦画布后用方向键平移、+ / - 缩放、Home 复位。Tab 留给页面导航。回退时恢复完整的 v0.1.2 目录。','On Windows use 1–3 for layers, Space to reset, R to refresh and Tab to cycle configured sources. Each press acts once. On the web focus the canvas and use arrows, + / - and Home. Tab stays with the page. Restore the complete v0.1.2 folder to roll back.'),btn(repo+'/releases/tag/v0.1.2',t('上一版下载','Previous downloads')))
  +section(t('04　试用 XYZ 瓦片','04　Try XYZ tiles'),t('两个压缩包都提供第 1 级的四张编号图片。Windows 端在解压目录运行下方命令。按 R 刷新，空格复位。Web 端打开上一步的 index.html，点击“编号瓦片”。','Both archives include four numbered images at zoom 1. Run this command from the unpacked Windows folder. Press R to refresh and Space to reset. On the web, open index.html over HTTP and choose XYZ tiles.'),pre('.\\eonloci-map.exe --xyz "tiles/{z}/{x}/{y}.png"')+btn(home+'#xyz',t('在线试用','Try online')))
  +section(t('05　接入宿主组件','05　Integrate with your host'),t('Web SDK 的 index.html 提供挂载和卸载按钮。查看 example.ts，了解如何为每次挂载创建 AbortController，在组件退出时调用 abort()。页面中多个地图需要独立画布。','Open the Web SDK index.html to try the mount and unmount controls. In example.ts, each mount owns an AbortController. The host calls abort() on teardown. Give each map a separate canvas.'),btn(home+'#xyz',t('在线试用','Try online'))+'　<a href="'+source+'/web/example.ts">example.ts ↗</a>')
  +section(t('06　读取 EonLociDB Maps 观测页','06　Read an EonLociDB Maps page'),t('先用压缩包内的 maps.geojson，再试用数据库命令行 geojson 导出的一页观测点。导出文件未声明坐标系，请从查询和数据集确认 SRID 为 4326，按经度、纬度排列。应用负责选择版本和翻页。','Start with maps.geojson in the archive. For your own data, export a page with the database CLI geojson command. The export omits the coordinate reference. Verify SRID 4326 and longitude first in the dataset and query. The host manages versions and paging.'),
@@ -131,7 +131,7 @@ map.fitLayer('sites')
  }
  if(id==='api'){
  title=t('Web SDK 接口','Web SDK reference')
- intro=t('沿用 v0.1.1 的一个异步工厂和 19 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 19 instance methods, unchanged since v0.1.1. Each canvas owns a WebAssembly instance.')
+ intro=t('沿用 v0.1.2 的一个异步工厂和 19 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 19 instance methods, unchanged since v0.1.2. Each canvas owns a WebAssembly instance.')
  body=section(t('初始化选项','Initialization options'),t('center 为 [经度, 纬度]，默认 [120,30]。zoom 默认 12。blank 设为 true 时使用纯色背景。xyz 接受 256 像素的 Web 墨卡托瓦片模板。','center is [longitude, latitude], default [120,30]. zoom defaults to 12. blank starts with a plain background. xyz accepts a 256 px Web Mercator tile template.'),
  pre(`const map = await createMap(canvas, bytes, {
   center: [120, 30], zoom: 12,
@@ -185,23 +185,27 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
    timing(t('平移绘制','Pan & draw'),'render','ms',1)+timing(t('命中','Hit'),'hit','µs',1000)+timing(t('未命中','Miss'),'miss','µs',1000)+timing(t('加载','Load'),'load','ms',1)+
    '<tr><td>'+t('峰值内存','Peak memory')+' (MiB)</td><td>'+(before.peakBytes/1048576).toFixed(2)+'</td><td>'+(after.peakBytes/1048576).toFixed(2)+'</td></tr></tbody></table></div></article>'
  }).join('')
- const stable=section(t('正式版验收','Release verification')+' · v'+version,t('保留 v0.1.1 的 Windows 参数和 Web 类型声明。51 项 Rust 测试通过。两个包均在空目录中解压运行。Windows 程序未签名。','The Windows CLI and Web declarations match v0.1.1. All 51 Rust tests passed. Both packages ran from fresh folders. The Windows executable is unsigned.'),
- grid(tile('01 / PICKING',t('万点拾取','Picking from 10,000 points'),t('同一纬度的点可按横坐标进一步筛选。边缘和空心点仍检查像素。15,360 次样式和边缘查询与 v0.1.1 一致。','Point queries can narrow the search within a row. Borders and hollow symbols keep the pixel check. All 15,360 styled probes matched v0.1.1.')),
- tile('02 / STABILITY',t('持续操作','Sustained use'),t('连续运行 5 分钟，Windows 完成 102,459,000 次拾取，WASM 核对 225,960 帧。Edge 在 3 分钟内切换画布尺寸 5,398 次。两档 DPR 各挂载销毁 100 次，无迟到回调。','In five minutes Windows completed 102,459,000 picks and WASM checked 225,960 frames. Edge completed 5,398 resizes in three minutes. No late callbacks occurred in 100 mount cycles at each of two pixel ratios.')),
- tile('03 / COMPATIBILITY',t('十版升级与回退','Ten rollback checks'),t('从六个 Alpha、两个 Beta、v0.1.0 和 v0.1.1 逐一切换至 v0.1.2 并恢复原包。Windows 和 Edge 均能重新命中站点 3。','Each of six alphas, two betas, v0.1.0 and v0.1.1 was upgraded to v0.1.2 and restored. Both platforms picked stop 3.'))))
- const patch=section(t('万点拾取与变尺寸绘制','Picking and resizing with 10,000 points')+' · v0.1.1 → v'+version,
+ const stable=section(t('正式版验收','Release verification')+' · v'+version,t('保留 v0.1.2 的 Windows 参数和 Web 类型声明。56 项 Rust 测试通过。两个包均在空目录中解压运行。Windows 程序未签名。','The Windows CLI and Web declarations match v0.1.2. All 56 Rust tests passed. Both packages ran from fresh folders. The Windows executable is unsigned.'),
+ grid(tile('01 / PICKING',t('万点拾取','Picking from 10,000 points'),t('同一纬度的点可按横坐标进一步筛选。边缘和空心点仍检查像素。15,360 次样式和边缘查询与 v0.1.2 一致。','Point queries can narrow the search within a row. Borders and hollow symbols keep the pixel check. All 15,360 styled probes matched v0.1.2.')),
+ tile('02 / STABILITY',t('持续运行','Sustained use'),t('连续运行 10 分钟，Windows 完成 184,643,500 次拾取，WASM 核对 462,600 帧。Edge 在 6 分钟内完成 10,792 次画布尺寸切换。','In ten minutes Windows ran 184,643,500 picks and WASM checked 462,600 frames. Edge completed 10,792 canvas resizes in six minutes.')),
+ tile('03 / COMPATIBILITY',t('11 版升级与回退','11 rollback checks'),t('从 6 个 Alpha、2 个 Beta 和 v0.1.0 至 v0.1.2 三个正式版分别升级，再恢复原包。Windows 和 Edge 均能重新选中站点 3。','All six alphas, both betas and the three releases from v0.1.0 to v0.1.2 were upgraded and restored. Both Windows and Edge picked stop 3 again.'))))
+ const patch=section(t('万点图层加载与绘制','Loading and drawing a layer of 10,000 points')+' · v0.1.2 → v'+version,
  t('Windows x64、Core i5-1145G7、Node 24.24.0。交替测试两版，使用 100 × 100 合成点阵，缩放 12，视口只显示其中一部分。','Alternating runs on Windows x64, Core i5-1145G7 and Node 24.24.0. The viewport showed part of a synthetic 100 × 100 point grid at zoom 12.'),
- '<div style="overflow-x:auto" tabindex="0"><table><thead><tr><th>'+t('测量项目','Measurement')+'</th><th>v0.1.1</th><th>v'+version+'</th></tr></thead><tbody>'+
- [[t('Windows 变化落点拾取 P95','Windows moving picks P95'),'4.4 μs','1.8 μs'],
- [t('Windows 中心拾取 P95','Windows center picks P95'),'3.4 μs','1.7 μs'],
- [t('WASM 变化落点拾取 P95','WASM moving picks P95'),'8.0 μs','7.7 μs'],
- [t('WASM 变尺寸往返 P95','WASM resizes, revisited views P95'),'2.6632 ms','0.1414 ms'],
- [t('WASM 每帧换尺寸并进入新视图 P95','WASM resizes, new views P95'),'2.3022 ms','2.2352 ms'],
- [t('WASM 固定尺寸往返 P95','WASM fixed size, revisited views P95'),'0.1552 ms','0.1147 ms'],
- [t('WASM 固定尺寸新视图 P95','WASM fixed size, new views P95'),'3.0183 ms','2.9254 ms'],
- [t('WASM 变尺寸往返线性内存','WASM linear memory on recurring resizes'),'8.25 MiB','5.8125 MiB']].map(([metric,a,b])=>'<tr><th scope="row">'+metric+'</th><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</tbody></table></div>'+
- note(t('每版变化落点拾取在 Windows 测 40 万次，在 WASM 测 10 万次。中心命中测 6,000 次。绘制每组预热 60 帧后对照 1,200 帧，像素一致。固定尺寸为 960 × 600。变尺寸在 960 × 600、961 × 601、640 × 360 间切换，往返时每 20 帧切换一次，连续移动时每帧切换。仅计叠加层生成，不含浏览器合成。','Each version ran 400,000 moving picks on Windows, 100,000 on WASM and 6,000 center picks. After 60 warmup frames, 1,200 frames per case matched pixel for pixel. Fixed size was 960 × 600. Resizing rotated between 960 × 600, 961 × 601 and 640 × 360 every 20 frames on revisits or every frame during continuous movement. Only overlay generation was timed.'))+
- note(t('仅当尺寸和视图精确重现时才复用稀疏叠加层。另测 20 个新实例，WASM 加载 P95 从 52.27 升至 68.25 ms，固定尺寸短轮绘制从 0.2798 升至 0.3141 ms。追加 80 次加载复测的 P95 为 147.80 和 144.44 ms。结果限于本机与样例。','Sparse overlay reuse requires an exact match of view and size. In 20 fresh instances WASM load P95 rose from 52.27 to 68.25 ms and short fixed-size runs rose from 0.2798 to 0.3141 ms. In 80 additional loads the two P95 values were 147.80 and 144.44 ms. These measurements apply to this machine and fixture.'))+btn(source+'/BENCHMARK.md',t('复测方法','Benchmark method')))
+ '<div style="overflow-x:auto" tabindex="0"><table><thead><tr><th>'+t('测量项目','Measurement')+'</th><th>v0.1.2</th><th>v'+version+'</th></tr></thead><tbody>'+
+ [[t('WASM 编译与实例化 P95','WASM compile and instantiate P95'),'20.7788 ms','16.2468 ms'],
+ [t('WASM 万点导入 P95','WASM import P95'),'123.5500 ms','113.0223 ms'],
+ [t('WASM 固定尺寸往返 P95','WASM fixed size, revisited views P95'),'0.5227 ms','0.0963 ms'],
+ [t('WASM 固定尺寸新视图 P95','WASM fixed size, new views P95'),'5.4137 ms','5.6226 ms'],
+ [t('WASM 变尺寸往返 P95','WASM resizes, revisited views P95'),'0.3330 ms','0.1168 ms'],
+ [t('WASM 变尺寸新视图 P95','WASM resizes, new views P95'),'6.4396 ms','6.4935 ms'],
+ [t('Windows 绘制 P95','Windows draw P95'),'4.6054 ms','2.2915 ms'],
+ [t('Windows 绘制 P99','Windows draw P99'),'12.0236 ms','6.2465 ms'],
+ [t('Windows 峰值工作集','Peak Windows working set'),'6,438,912 B','7,000,064 B'],
+ [t('Windows 变化位置拾取 P95','Windows moving picks P95'),'2.8 μs','3.3 μs'],
+ [t('WASM 变化位置拾取 P95','WASM moving picks P95'),'7.6 μs','8.0 μs']].map(([metric,a,b])=>'<tr><th scope="row">'+metric+'</th><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</tbody></table></div>'+
+ note(t('每版使用 120 个新进程测模块启动，另用 80 个实例测含 JS 序列化的导入。两项均不含下载。模块从 1,019,783 缩至 900,467 字节，启动中位数从 4.76 升至 4.89 ms。','Each version used 120 fresh processes for startup and 80 separate instances for imports including JS serialization. Neither includes download time. Module size fell from 1,019,783 to 900,467 bytes. Median startup rose from 4.76 to 4.89 ms.'))+
+ note(t('固定尺寸为 960 × 600。WASM 往返组在 20 个实例共测 2,400 帧，每 10 帧反向移动。其余 Web 绘制组各测 1,200 帧，变尺寸时另用 961 × 601 和 640 × 360。只计叠加层生成。相同视图可复用稀疏画面，连续新视图 P95 略升。','The fixed canvas was 960 × 600. The fixed-size WASM revisit test reversed every ten frames across 2,400 frames in 20 instances. Other Web drawing tests used 1,200 frames each. Resizes also used 961 × 601 and 640 × 360. Timings cover overlay generation only. Revisited views can reuse sparse overlays. New views had a slightly higher P95.'))+
+ note(t('Windows 测 80 个进程共 9,600 帧，不含窗口展示。超过 16.67 ms 的帧从 51 减至 17，复用小圆点像素增加了内存开销。变化位置拾取在 Windows 测 40 万次，在 WASM 测 10 万次。结果仅适用于本机与样例。','Windows ran 9,600 draws in 80 processes, excluding presentation. Frames over 16.67 ms fell from 51 to 17. Reusing small point sprites cost memory. Moving picks used 400,000 queries on Windows and 100,000 on WASM. Results are specific to this device and sample.'))+btn(source+'/BENCHMARK.md',t('复测方法','Benchmark method')))
  const memory=section(t('历史万点绘制与内存','Earlier drawing and memory results')+' · beta.2 → v0.1.0',
  t('在 Windows x64 上使用 Core i5-1145G7、Node 24.24.0 和 100 × 100 合成点阵。按版本交替测试，未剔除慢轮。表中按行注明每版样本量。','Windows x64, Core i5-1145G7, Node 24.24.0 and a 100 × 100 synthetic grid. Runs alternated between versions. All samples are included. Counts are per version.'),
  '<div style="overflow-x:auto"><table><thead><tr><th>'+t('测量项目','Measurement')+'</th><th>beta.2</th><th>v0.1.0</th></tr></thead><tbody>'+
@@ -271,8 +275,8 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  intro=t('以完整标签选择发行包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
  body=section('v'+version+' · '+t('二维正式版','Stable 2D'),t('支持 Windows x64 和 Web。升级时请将安装包解压到空目录，保留原目录以便回退。','Available for Windows x64 and the web. Extract into an empty folder and keep the previous directory for rollback.'),btn(home+'#download',t('下载与校验','Download and verify'))+'　'+btn(link('bench'),t('查看回归结果','View test results')))
  +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期发行包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent builds to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
- +'<tr><td><code>v'+version+'</code></td><td>'+t('当前正式版','Current release')+'</td><td>'+t('改进同纬度点拾取与变尺寸画面复用。','Narrower point searches and overlay reuse across resizes.')+'</td><td>'+t('使用独立目录，整体替换 SDK。','Use a separate folder and update the full SDK.')+'</td></tr>'
- +'<tr><td><a href="'+repo+'/releases/tag/v0.1.1">v0.1.1</a></td><td>'+t('上个正式版','Previous release')+'</td><td>'+t('紧凑存储属性和固定尺寸画面复用。','Compact attributes and fixed-size overlay reuse.')+'</td><td>'+t('回退时恢复完整目录。','Restore the complete folder for rollback.')+'</td></tr>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前正式版','Current release')+'</td><td>'+t('优化点图层导入和重复绘制，缩小 WASM 模块。','Faster point imports and repeated draws, with a smaller WASM module.')+'</td><td>'+t('使用独立目录，整体替换 SDK。','Use a separate folder and update the full SDK.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.2">v0.1.2</a></td><td>'+t('上个正式版','Previous release')+'</td><td>'+t('优化同纬度点拾取与变尺寸画面复用。','Narrower point searches and overlay reuse across resizes.')+'</td><td>'+t('回退时恢复完整目录。','Restore the complete folder for rollback.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0">v0.1.0</a></td><td>'+t('首个正式版','First release')+'</td><td>'+t('首个 Windows x64 和 Web 二维正式版。','First formal 2D release for Windows x64 and Web.')+'</td><td>'+t('保留原版完整目录。','Keep the original folder.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-beta.2">v0.1.0-beta.2</a></td><td>'+t('历史预览','Earlier preview')+'</td><td>'+t('填充点拾取优化，沿用 beta.1 接口。','Faster filled point picks with the beta.1 interfaces.')+'</td><td>'+t('回退时恢复原目录。','Restore the original folder to roll back.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-beta.1">v0.1.0-beta.1</a></td><td>'+t('历史预览','Earlier preview')+'</td><td>'+t('二维功能冻结、键盘与暂停恢复。','2D feature freeze, keyboard and pause fixes.')+'</td><td>'+t('回退时恢复原目录。','Restore the original folder to roll back.')+'</td></tr>'
