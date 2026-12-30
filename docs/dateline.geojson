@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","id":"90071992547409931234","properties":{"name":"西站"},"geometry":{"type":"Point","coordinates":[177,2,16]}},
+    {"type":"Feature","id":0,"properties":{"name":"跨线"},"geometry":{"type":"LineString","coordinates":[[179,2],[-179,2]]}},
+    {"type":"Feature","id":"east","properties":{"name":"东站"},"geometry":{"type":"MultiPoint","coordinates":[[-178,2],[-176,3]]}},
+    {"type":"Feature","id":"west","properties":{"name":"支线"},"geometry":{"type":"MultiLineString","coordinates":[[[176,-1],[178,-1]],[[176,-3],[178,-3]]]}},
+    {"type":"Feature","id":"parcel","properties":{"name":"地块"},"geometry":{"type":"Polygon","coordinates":[[[179,-3],[-179,-3],[-179,-1],[179,-1],[179,-3]],[[-179.5,-2.5],[179.5,-2.5],[179.5,-1.5],[-179.5,-1.5],[-179.5,-2.5]]]}},
+    {"type":"Feature","id":"islands","properties":{"name":"岛屿"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-178,-3],[-176,-3],[-176,-2.2],[-178,-2.2],[-178,-3]]],[[[-178,-1.8],[-176,-1.8],[-176,-1],[-178,-1],[-178,-1.8]]]]}}
+  ]
+}

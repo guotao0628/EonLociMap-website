@@ -63,8 +63,38 @@ try{
   await page.click('#restore')
   await page.locator('#file').setInputFiles('docs/river.geojson')
   await page.waitForFunction(()=>document.querySelector('#info').textContent.includes('river.geojson'))
+  await page.click('#six')
+  await page.waitForFunction(()=>document.querySelector('#info').textContent.includes('dateline.geojson') && document.querySelector('.coords').textContent.includes('180.0000'))
+  await c.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
+  const box=await c.boundingBox()
+  const tools=await page.locator('.map .tools').boundingBox()
+  assert(tools.y+tools.height<=box.y+1,'controls overlap the local map')
+  const y=lat=>Math.asinh(Math.tan(lat*Math.PI/180))*180/Math.PI
+  const k=Math.min((box.width-64)/8,(box.height-64)/(y(3)*2))
+  const west=()=>c.click({position:{x:box.width/2-3*k,y:box.height/2-y(2)*k}})
+  await west()
+  assert((await page.locator('#info').textContent()).includes('90071992547409931234'))
+  const before=await c.evaluate(el=>el.toDataURL())
+  const bad={type:'FeatureCollection',features:[
+   {type:'Feature',geometry:{type:'Point',coordinates:[0,0]}},
+   {type:'Feature',geometry:{type:'LineString',coordinates:[[1,1],[1,1]]}}
+  ]}
+  await page.locator('#file').setInputFiles({name:'invalid.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(bad))})
+  await page.waitForFunction(()=>document.querySelector('#info').textContent.includes('feature 1'))
+  assert(before===await c.evaluate(el=>el.toDataURL()),'invalid file changed map')
+  await west()
+  assert((await page.locator('#info').textContent()).includes('90071992547409931234'))
+  await page.uncheck('#local')
+  await west()
+  assert(!(await page.locator('#info').textContent()).includes('90071992547409931234'))
+  await page.check('#local')
+  await west()
+  assert((await page.locator('#info').textContent()).includes('90071992547409931234'))
+  await page.click('#restore')
+  await page.waitForFunction(()=>document.querySelector('.coords').textContent.includes('120.0000'))
   assert.deepEqual(errors,[])
-  console.log(width,'OK',paths.length,'views, API search, examples, file import')
+  console.log(width,'OK',paths.length,'views, examples, long ID, layer visibility and atomic file import')
  }
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

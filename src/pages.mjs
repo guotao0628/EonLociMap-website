@@ -23,7 +23,7 @@ const methods=[
  ['reset()','恢复初始中心与缩放，保留图层。','Restore the initial camera without removing layers.'],
  ['zoom(delta, x?, y?)','按增量缩放至 1–19。锚点相对画布中心，默认 (0,0)。','Zoom by a delta within 1–19. Anchor offsets are relative to the center, default (0,0).'],
  ['setRoute(visible)','同时切换示例步道与站点。','Toggle the route and stops demo layers together.'],
- ['addGeoJSON(name, data, style?)','传入对象或 JSON 字符串，新增顶层。名称不可为空或重复。','Add an object or JSON string as the top layer. Names must be unique and nonempty.'],
+ ['addGeoJSON(name, data, style?)','传入对象或 JSON 字符串。名称不可为空或重复。退化线、自交环及越界或相接的洞会导致整批拒绝，已有图层不变。','Add an object or JSON string under a unique, nonempty name. Collapsed lines, self-intersections and outside or touching holes reject the entire batch without changing existing layers.'],
  ['listLayers()','按从底到顶的顺序返回 name、visible 和 count。','Return name, visible and feature count (count) from bottom to top.'],
  ['setVisible(name, visible)','显示或隐藏图层。隐藏后不参与拾取。','Show or hide a layer. Hidden features cannot be picked.'],
  ['setStyle(name, style)','更新指定的颜色、线宽或点半径。','Patch the specified colors, line width or point radius.'],
@@ -79,12 +79,13 @@ export function page(id,en,mark,version,metrics){
  '<rect width="300" height="130" fill="#bfe3ea"/><path d="M150 0V130" stroke="#336775" stroke-dasharray="4 5"/><path d="M28 90Q150 -9 272 90" fill="none" stroke="#d64f2a" stroke-width="5"/><circle cx="28" cy="90" r="7" fill="#113f41"/><circle cx="272" cy="90" r="7" fill="#113f41"/>'
  ][i]+'</svg>'
  body=grid(...['river','hole','cross'].map((k,i)=>tile(art(i)+['01 / LAYERS','02 / POLYGON','03 / MULTIPOINT'][i],t(['滨河街区','带孔地块','跨越 180°'][i],['River district','Parcel with a hole','Across 180°'][i]),t(['切换图层，观察点击结果随顺序变化。','检查内环和外环的拾取差异。','查看跨日期变更线的短航线。'][i],['Reorder layers and inspect the overlap.','Compare the inner and outer rings.','Fit a short route across the antimeridian.'][i]),demo(k))))
+ +section(t('六类几何与长 ID','Six geometry types and long IDs'),t('单击西站，核对字符串 ID 90071992547409931234。点击跨日期线地块的洞，确认没有命中，再试试两侧的多部件要素。','Select the western station and check its string ID 90071992547409931234. The hole across the antimeridian should give no hit. Inspect the multipart features on either side.'),demo('six')+'　<a href="dateline.geojson" download>dateline.geojson ↓</a>')
  +section(t('试用自己的数据','Try your own data'),t('使用 WGS84 经度、纬度顺序。网页文件和序列化命令各限 8 MiB，接近上限时请先拆分数据。超出安全整数范围的 ID 需存为字符串。','Use WGS84 longitude, latitude. The file and the serialized command each have an 8 MiB limit. Split large files and use strings for IDs outside the safe integer range.'),btn(home+'#map',t('打开地图','Go to map'))+'　<a href="river.geojson" download>river.geojson ↓</a>')
  }
 
  if(id==='guide'){
  title=t('从下载到第一次点选','From download to your first click')
- intro=t('选用 Windows 便携程序或 Web SDK。两者都附带相同的 river.geojson，包含公园、步道和五个站点。','Choose the portable Windows app or the Web SDK. Both include river.geojson with a park, a trail and five stops.')
+ intro=t('选用 Windows 便携程序或 Web SDK。两者都附带 river.geojson 街区和 dateline.geojson 跨日期线样例。','Choose the portable Windows app or the Web SDK. Both include the river.geojson district and dateline.geojson antimeridian sample.')
  body=btn(home+'#download',t('选择下载包','Choose a package'))+
  section(t('01　核对文件','01　Verify the archive'),t('下载同一版本的压缩包和 SHA256SUMS.txt。在下载目录运行下方 PowerShell 命令，与清单中的同名文件逐项比较。如果不一致，请停止使用该文件。','Download the ZIP and SHA256SUMS.txt from the same release. Run these PowerShell commands in the download directory. Compare the hash against the matching filename. Discard mismatched files.'),pre('Get-FileHash -Algorithm SHA256 EonLociMap-v'+version+'-*.zip\nGet-Content SHA256SUMS.txt')+note(t('Windows 程序未签名，仅供开发测试。请使用独立目录，保留之前的版本。','The Windows executable is unsigned and intended for development testing. Extract it into a separate folder and keep your previous version.')))
  +'<div id="windows">'+section(t('02　Windows x64 便携版','02　Portable Windows x64 app'),t('解压后双击 eonloci-map.exe。中间的黑色站点是观景桥。点击后标题栏会显示名称。按 1、2、3 分别切换公园、步道、站点，空格复位。','Extract the ZIP and open eonloci-map.exe. Click the middle stop to see Lookout bridge in the title bar. Press 1, 2 or 3 for the park, trail or stops and Space to reset.'),pre('.\\eonloci-map.exe --version\n.\\eonloci-map.exe --smoke\n.\\eonloci-map.exe river.geojson')+note(t('从命令行打开单个文件时，所有要素位于同一图层，用数字 1 切换。','A file opened from the command line creates one layer. Press 1 to toggle it.')))+'</div>'
@@ -130,8 +131,8 @@ map.fitLayer('sites')
  +section(t('输入限制','Input limits'),t('仅使用有限数值。单条序列化命令最多 8 MiB，画布缓冲区每边最多 4096 像素。重复图层名、无效颜色或未闭合的多边形会抛出异常。','Use finite numbers. Serialized commands are capped at 8 MiB and the canvas buffer at 4096 px per axis. Duplicate names, invalid colors and unclosed rings throw errors.'))
  }
  if(id==='bench'){
- title=t('性能与绘制一致性','Performance and rendering parity')
- intro=t('比较两个版本在一万点图层上的绘制与拾取耗时，再用 7 要素街区检查双端画面。数据来自本机 CPU 测试，不代表浏览器帧率。','Compare drawing and picking on a 10,000-point layer, then check pixel parity on a seven-feature scene. These local CPU measurements exclude browser presentation.')
+ title=t('功能回归与性能','Regression and performance')
+ intro=t('查看本版 GeoJSON 校验和街区画面对比。另附前两版万点图层的历史数据。','Review the current GeoJSON checks and pixel comparison, plus the historical 10,000-point results for the two earlier previews.')
  const m=metrics
  const perf=m.points
  const cells=(arr,scale=1)=>arr.map(x=>(x*scale).toFixed(3)).join(' / ')
@@ -143,20 +144,23 @@ map.fitLayer('sites')
    timing(t('平移绘制','Pan & draw'),'render','ms',1)+timing(t('命中','Hit'),'hit','µs',1000)+timing(t('未命中','Miss'),'miss','µs',1000)+timing(t('加载','Load'),'load','ms',1)+
    '<tr><td>'+t('峰值内存','Peak memory')+' (MiB)</td><td>'+(before.peakBytes/1048576).toFixed(2)+'</td><td>'+(after.peakBytes/1048576).toFixed(2)+'</td></tr></tbody></table></div></article>'
  }).join('')
- const report=section(t('一万点图层 · 版本对比','10,000 points · version comparison'),t('耗时每格依次列出 P50 / P95。绘制以毫秒计，拾取以微秒计。','Timings show P50 / P95. Drawing is in milliseconds and picking in microseconds.'),
- tables+'<p>'+esc(m.cpu)+' · Windows x64 · Node.js '+m.node+'</p><p>'+t('同一台电脑上交替测量两个版本，各 10 轮。每轮使用新的 Windows 进程和 WASM 实例。100 × 100 点网格，视口为 960 × 600，缩放级别 12，仅显示其中一部分。每项预热 20 次，再计时 120 次平移绘制、300 次命中、300 次空白拾取。','Ten interleaved runs per version with fresh Windows processes and WASM instances. A 960 × 600 viewport at zoom 12 shows part of a 100 × 100 grid. After 20 warm-ups per operation, each run measures 120 pan frames, 300 hits and 300 misses.')+'</p>'+
+ const regression=section(t('GeoJSON 图层回归','GeoJSON layer regression')+' · v'+version,t('Windows x64 和 WASM 使用同一份跨日期线样例。6 种几何、13 个校验位置通过检查。两端拒绝全部 14 组异常输入，原有图层保持不变。','Windows x64 and WASM passed checks for six geometry types and 13 probe locations on one antimeridian dataset. Both rejected all 14 invalid batches. Existing layers stayed intact.'),
+ '<p>'+t('样例覆盖多部件、带洞面、字符串 ID 和空白拾取。图层测试还核对了显隐、顺序和样式。每个面单独检查，未验证不同面之间的拓扑关系。','The sample covers multipart features, holes, string IDs and empty picks. Layer tests check visibility, order and styling. Each polygon is validated separately. Relationships between different polygons are outside the check.')+'</p>'+demo('six')+'　<a href="dateline.geojson" download>dateline.geojson ↓</a>　<a href="'+repo+'/blob/v'+version+'/web/geojson.mjs">'+t('回归脚本','Regression script')+' ↗</a>')
+ const report=section(t('历史性能 · 一万点图层','Historical benchmark · 10,000 points')+' · alpha.1 → alpha.2',t('耗时每格依次列出 P50 / P95。绘制以毫秒计，拾取以微秒计。','Timings show P50 / P95. Drawing is in milliseconds and picking in microseconds.'),
+ tables+'<p>'+esc(perf.cpu)+' · Windows x64 · Node.js '+perf.node+'</p><p>'+t('同一台电脑上交替测量两个版本，各 10 轮。每轮使用新的 Windows 进程和 WASM 实例。100 × 100 点网格，视口为 960 × 600，缩放级别 12，仅显示其中一部分。每项预热 20 次，再计时 120 次平移绘制、300 次命中、300 次空白拾取。','Ten interleaved runs per version with fresh Windows processes and WASM instances. A 960 × 600 viewport at zoom 12 shows part of a 100 × 100 grid. After 20 warm-ups per operation, each run measures 120 pan frames, 300 hits and 300 misses.')+'</p>'+
  '<p>'+t('Windows 峰值工作集和 WASM 线性内存分别取十轮最大值。WASM 不含 JS 堆，拾取含命令编解码。Windows 测试程序每帧新建画布。加载每轮只测一次，P95 等于十次中的最大值，受后台负载影响明显。请在同一平台内比较新旧版本。','Memory is the maximum Windows working set or WASM linear memory over ten runs. WASM excludes the JS heap, and its picking includes command encoding. The Windows harness creates a new surface per frame. Load is sampled once per run. Its P95 is the maximum of ten samples and sensitive to background load. Compare versions within each platform.')+'</p>'+
  '<p>'+t('WASM 的 10 次加载中，alpha.2 的最慢一次比上版更长。为检查波动，另外交替测试每版 50 次，仅计入同一万点输入的序列化和加载。每次新建实例，复用已编译的模块。这组数据单独统计，P95 为 ','The slowest of ten WASM loads took longer in alpha.2. A separate run alternated 50 loads per version with a fresh instance and an already compiled module. Timing includes serialization and loading of the same 10,000 points. This separate P95 was ')+perf.loadP95.join(' ms → ')+' ms.</p>'+
- '<a href="points.json">'+t('下载原始数据','Raw measurements')+' ↓</a>　<a href="'+repo+'/blob/v'+version+'/BENCHMARK.md">'+t('复现实验','Reproduce the benchmark')+' ↗</a>')
+ '<a href="points.json">'+t('下载原始数据','Raw measurements')+' ↓</a>　<a href="'+repo+'/blob/v0.1.0-alpha.2/BENCHMARK.md">'+t('复现实验','Reproduce the benchmark')+' ↗</a>')
 
  function result(name,label,values){
  const a=[...values].sort((a,b)=>a-b)
  return '<article class="tile kpi"><small>'+name+' · '+label+'</small><strong class="num">'+((a[29]+a[30])/2).toFixed(3)+' ms</strong><p>P95　'+a[56].toFixed(3)+' ms</p></article>'
  }
- body=report+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
+ body=regression+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
  +section(t('测试环境和方法','Environment and method'),esc(m.cpu)+' · Windows x64 · Node.js '+m.node+' · v'+version+' · 960 × 600',
  '<p>'+t('每项预热 10 次，再连续计时 60 次。绘制测量 WASM 生成一帧的耗时，不含下载、编译、DOM 和屏幕合成。拾取测量对 3 号站的调用，包括 JSON 编解码。P95 取排序后第 57 项。','Each test warms up ten times before 60 timed calls. Draw measures one WASM frame excluding downloads, compilation, DOM and compositing. Picking measures station 3 including JSON encoding and decoding. P95 is the 57th sorted value.')+'</p><p>'+t('另外读取 Windows 离屏帧并与 WASM 帧逐像素比较，任一通道不同计为一个不同像素。','A separate comparison counts each pixel with any RGBA channel difference between the Windows and WASM offscreen frames.')+'</p>')
- +section(t('复现测试','Reproduce the run'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
+ +section(t('复现街区测试','Reproduce the district test'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
+ +report
  }
  if(id==='community'){
  title=t('参与 EonLociMap','Contribute to EonLociMap')
@@ -170,10 +174,11 @@ map.fitLayer('sites')
  if(id==='roadmap'){
  title=t('版本与开发路线','Releases and roadmap')
  intro=t('以完整标签选择预览包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
- body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('万点图层按视口筛选候选点，复用绘制缓冲区并减少加载时的内存占用。','Point layers use viewport filtering, reusable drawing buffers and less memory during loading.'),btn(home+'#download',t('下载与校验','Download and verify')))
+ body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('改进跨日期线定位和带洞面校验。打开六类几何样例，查看原始要素 ID。','Improved antimeridian fitting and hole validation. Open the six-geometry sample to inspect original feature IDs.'),btn(home+'#download',t('下载与校验','Download and verify')))
  +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期预览包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent previews to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
- +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('纯点图层加速绘制和拾取，减少加载与连续平移时的内存分配。','Faster drawing and picking for point-only layers with fewer allocations during loading and panning.')+'</td><td>'+t('仅供开发测试。','For development testing only.')+'</td></tr>'
- +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.1">v0.1.0-alpha.1</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('本地 GeoJSON、图层样式、多部件拾取和跨日期变更线定位。','Local GeoJSON, layer styling, multipart picking and antimeridian fitting.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('校验 GeoJSON 线和多边形环，保留原始 ID 和图层顺序。','Checks GeoJSON lines and polygon rings, preserving feature IDs and layer order.')+'</td><td>'+t('仅供开发测试，先检查旧文件中的相接环。','Developer testing only. Review touching rings in older files.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.2">v0.1.0-alpha.2</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('万点图层索引、绘制缓冲复用与内存优化。','Point layer indexing, reusable buffers and memory improvements.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.1">v0.1.0-alpha.1</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('本地 GeoJSON、图层样式、多部件拾取和跨日期变更线定位。','Local GeoJSON, layer styling, multipart picking and antimeridian fitting.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
  +'<tr><td><code>v0.2.0</code></td><td>'+t('已撤回','Withdrawn')+'</td><td>'+t('早期二维地图开发预览。','Earlier preview of the 2D map engine.')+'</td><td>'+t('请勿使用，回退到 v'+version+'。','Do not use; roll back to v'+version+'.')+'</td></tr>'
  +'<tr><td><code>v0.1.0</code></td><td>'+t('源码快照','Source snapshot')+'</td><td>'+t('早期源码归档，无对应预编译包和完整验收记录。','Early source archive without prebuilt packages or full acceptance records.')+'</td><td>'+t('仅用于历史参考。','For historical reference only.')+'</td></tr>'
  +'</tbody></table>')

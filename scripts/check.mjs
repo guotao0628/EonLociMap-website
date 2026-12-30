@@ -6,7 +6,7 @@ const data=JSON.parse(read('docs/metrics.json'))
 let total=0
 for(const name of names){
  const text=read('docs/'+name,'utf8')
- assert(!/ENGINE_VERSION|SITE_(?:CSS|HEADER|FOOTER)|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
+ assert(!/ENGINE_VERSION|DATELINE_BYTES|SITE_(?:CSS|HEADER|FOOTER)|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
  assert(text.includes(data.version),name)
  assert.equal((text.match(/<h1[ >]/g)||[]).length,1,name)
  for(const [,href] of text.matchAll(/href="([^"]*)"/g)){
@@ -38,6 +38,14 @@ for(const line of entries){
 assert.equal(expected.size,0)
 assert.equal(sha(Buffer.from(index.match(/atob\('([A-Za-z0-9+/=]+)'/)[1],'base64')),data.sha256)
 assert(Buffer.from(index.match(/geo\+json;base64,([^"]+)/)[1],'base64').equals(read('docs/river.geojson')))
+const dateline=read('docs/dateline.geojson')
+assert.equal(JSON.parse(dateline).features.length,6)
+assert(index.includes(dateline.toString('base64')))
+assert(index.includes("id=\"six\""))
+for(const lang of ['','-en']){
+ const bench=read('docs/bench'+lang+'.html','utf8')
+ assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
+}
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html')
 assert.deepEqual(urls.sort(),names.sort())
 assert.equal(names.length,17)

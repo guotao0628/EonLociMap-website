@@ -10,9 +10,9 @@ EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化�
 
 ## 构建和检查 · Build and check
 
-从 [v0.1.0-alpha.2](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.2) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本，在本仓库根目录执行下列命令。参数指向包含 map.js、eonloci_wasm.wasm 和 river.geojson 的解压目录。
+从 [v0.1.0-alpha.3](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.3) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本，在本仓库根目录执行下列命令。参数指向包含 map.js、eonloci_wasm.wasm、dateline.geojson 和 river.geojson 的解压目录。
 
-Extract the verified Web SDK from the linked preview. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and the sample GeoJSON.
+Extract the verified Web SDK from the linked preview. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and both sample GeoJSON files.
 
 ```sh
 node build.mjs ./web-sdk
@@ -36,7 +36,13 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 
 Run node scripts/check.mjs to verify the sitemap, links, embedded SDK, sample and ZIP checksums. Run node scripts/links.cjs with Playwright and Edge to test the external pages and actual downloads. Pass the deployed site URL with a trailing slash to repeat the browser test after publishing.
 
-## 万点性能对比 · 10,000-point benchmark
+## GeoJSON 图层 · Layer validation
+
+[六类几何与长 ID](https://guotao0628.github.io/EonLociMap-website/?demo=six#map) · [Regression script](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-alpha.3/web/geojson.mjs)
+
+The sample is embedded for offline use. Browser checks exercise failed imports and retention of the previous layer. The seven-feature run uses the current release. The 10,000-point dataset below remains a historical comparison of alpha.1 and alpha.2.
+
+## 历史对比 · 10,000-point benchmark (alpha.1 → alpha.2)
 
 [复现方法 · Method](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-alpha.2/BENCHMARK.md)
 

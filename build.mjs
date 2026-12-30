@@ -4,12 +4,12 @@ import {page,routes,shell,repo} from './src/pages.mjs'
 const metrics=JSON.parse(read('src/metrics.json','utf8'))
 const {version}=metrics
 const data=JSON.parse(read('src/points.json','utf8'))
-const previous=data['0.1.0-alpha.1'], current=data[version]
-if(!previous||!current||current===previous||current.wasmSha256!==metrics.sha256||
+const previous=data['0.1.0-alpha.1'], current=data['0.1.0-alpha.2']
+if(!previous||!current||current===previous||current.wasmSha256!=='90624f5723f76ae6c5358e66a10c88afe009b8c634d1f00c5ceae78b5f3e02c1'||
    current.fixtureSha256!==previous.fixtureSha256||metrics.differences!==0)
  throw Error('Check versions, input data, rendering parity and Web SDK')
 for(const run of [previous,current]){
- if(run.cpu!==metrics.cpu||run.node!==metrics.node||run.wasm.some(r=>r.frame!==previous.wasm[0].frame))
+ if(run.cpu!==previous.cpu||run.node!==previous.node||run.wasm.some(r=>r.frame!==previous.wasm[0].frame))
   throw Error('Inconsistent runtime or rendered frame')
  for(const key of ['windows','wasm']){
   const measurements=run[key], summary=run.summary[key]
@@ -28,7 +28,7 @@ const loadP95=[previous,current].map(run=>{
  if(samples.length!==50||samples.some(x=>!Number.isFinite(x)||x<=0))throw Error('Invalid load-only samples')
  return [...samples].sort((a,b)=>a-b)[47].toFixed(1)
 })
-metrics.points={baseline:previous.summary,candidate:current.summary,loadP95}
+metrics.points={cpu:previous.cpu,node:previous.node,baseline:previous.summary,candidate:current.summary,loadP95}
 const sdk=process.argv[2]||'./web-sdk'
 const file=name=>read(sdk+'/'+name)
 const wasm=file('eonloci_wasm.wasm')
@@ -37,6 +37,7 @@ if(!WebAssembly.validate(wasm)||createHash('sha256').update(wasm).digest('hex')!
 const mark=read('src/mark.svg').toString('base64')
 const css=read('src/site.css','utf8')
 const sample=file('river.geojson')
+const dateline=file('dateline.geojson')
 const {header,footer}=shell('',false,mark)
 const adapter=file('map.js').toString().replaceAll('\r\n','\n').replace('export async','async')
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
@@ -44,6 +45,7 @@ const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('SITE_CSS',()=>css)
  .replaceAll('ENGINE_VERSION',version).replaceAll('REPO',repo)
  .replaceAll('MARK',mark).replace('\nSDK\n',()=> '\n'+adapter+'\n')
+ .replace('DATELINE_BYTES',dateline.toString('base64'))
  .replace('FIXTURE',sample.toString('base64')).replace('BINARY',wasm.toString('base64'))
 if(!html.includes('async function createMap')||!html.includes('v'+version))throw Error('Invalid web preview')
 mkdirSync('docs',{recursive:true})
@@ -54,6 +56,7 @@ for(const [id] of routes)for(const en of [false,true]){
 }
 for(const f of ['mark.svg','site.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
 write('docs/river.geojson',sample)
+write('docs/dateline.geojson',dateline)
 write('docs/THIRD_PARTY.txt',file('THIRD_PARTY.txt'))
 write('docs/LICENSE.txt',read('LICENSE'))
 const notice='EonLociMap website\nCopyright 2026 EonLociMap contributors\nIncludes EonLociMap v'+version+' WebAssembly, JavaScript and synthetic sample data under Apache-2.0.\nSee docs/THIRD_PARTY.txt for dependency notices.\n'

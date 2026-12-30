@@ -19,7 +19,7 @@
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;transition:background .25s ease,color .25s ease}a{color:inherit;text-decoration:none}a:hover{color:var(--link-hover)}main,header,footer{width:min(1240px,92%);margin:auto}header,nav,.brand,footer,.bar,.actions,.tools{display:flex;align-items:center;gap:22px}header,footer,.bar{justify-content:space-between}header{height:82px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.brand{font-size:22px;font-weight:800;letter-spacing:-.8px;gap:12px}.brand img{transition:transform .3s ease}.brand:hover img{transform:rotate(-6deg)}nav,button,.btn{font:600 14px system-ui,sans-serif}button,.btn{cursor:pointer;color:var(--ink);border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:12px 18px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}button:hover,.btn:hover{background:var(--surface-soft);transform:translateY(-1px);box-shadow:var(--shadow)}.hero{display:grid;grid-template-columns:39fr 61fr;align-items:center;gap:4%;padding:72px 0 80px}.tag,small,code,pre,.coords{font:600 12px/1.7 Consolas,monospace;letter-spacing:.04em}.tag,small{color:var(--link)}.tag:before{content:"";display:inline-block;background:var(--accent);margin-right:9px;width:8px;height:8px;border-radius:50%}h1,h2,h3,p{margin:0}h1{font-size:clamp(40px,4.5vw,68px);line-height:1.12;letter-spacing:-.045em;margin:24px 0;color:var(--ink)}em{font-style:normal;color:var(--link)}p{color:var(--muted)}h1+p{font-size:18px;max-width:430px}.actions{margin:32px 0;gap:14px;flex-wrap:wrap}.btn{padding:15px 22px}.primary,.primary:hover{color:var(--bg);background:var(--brand);border-color:var(--brand)}.primary:hover{background:var(--brand-strong)}.map{overflow:hidden;border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-lg);min-width:0;transition:box-shadow .3s ease}.map:hover{box-shadow:0 28px 56px #133d3322}.bar{padding:14px 18px;gap:8px;font-size:13px;flex-wrap:wrap}.area{position:relative;background:#e8e7d9}canvas{width:100%;height:clamp(330px,32vw,485px);display:block;cursor:grab}canvas:active{cursor:grabbing}.tools{position:absolute;right:16px;top:16px;flex-direction:column;gap:6px}.tools button{font-size:21px;line-height:1;width:42px;height:42px;padding:0;box-shadow:0 4px 12px #193b3326;background:var(--surface);color:var(--ink)}.coords{color:#e8fff8;background:#0d423cee;border-radius:8px;position:absolute;left:14px;bottom:14px;padding:6px 12px;font-weight:400;pointer-events:none}.key{display:inline-block;width:22px;border-top:4px solid var(--accent);vertical-align:middle;margin-right:7px}label{cursor:pointer}input{accent-color:var(--link)}section.block{padding:52px 0;border-top:1px solid var(--line)}h2{font-size:32px;letter-spacing:-.03em;margin:8px 0 24px;color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}.grid article{min-width:0;padding:22px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:transform .22s ease,box-shadow .22s ease}.grid article:hover{transform:translateY(-4px);box-shadow:var(--shadow)}h3{margin:10px 0;font-size:21px;color:var(--ink)}pre{background:#083832;color:#dcfff2;padding:24px;overflow:auto;border-radius:16px;font-size:14px;box-shadow:var(--shadow)}pre code{background:none;color:inherit;padding:0}footer{flex-wrap:wrap;padding:32px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer a{text-decoration:underline;color:var(--muted)}footer a:hover{color:var(--link-hover)}
 @media(max-width:900px){.hero,.grid{grid-template-columns:1fr;gap:28px}.hero{padding:40px 0}h1+p{max-width:none}.brand{font-size:19px}nav{gap:12px}.bar{font-size:12px;padding:12px}.actions{margin:24px 0}button,.btn{padding:11px 14px}header{height:70px}.coords{font-size:11px}footer{gap:12px}h1{font-size:42px}.bar:last-child{flex-wrap:wrap}}
-.bar{flex-wrap:wrap}.inputs{border-top:1px solid var(--line);gap:10px;justify-content:flex-start}.inputs button{padding:7px 12px;font-size:13px}.inputs input{vertical-align:middle}.inputs button:disabled{opacity:.4;cursor:default}#info{font-size:13px;padding:12px 18px;background:var(--surface-soft);color:var(--muted);overflow-wrap:anywhere;max-height:100px;overflow:auto;border-top:1px solid var(--line)}#fileMode{margin-right:auto}#paint{width:30px;height:26px;padding:1px;background:var(--surface);border:1px solid var(--line-strong);border-radius:6px}.bar [hidden]{display:none}
+.map.local-mode .bar .tools{position:static;flex-direction:row}.map.local-mode .coords{position:static;display:block;border-radius:0;text-align:center}.bar{flex-wrap:wrap}.inputs{border-top:1px solid var(--line);gap:10px;justify-content:flex-start}.inputs button{padding:7px 12px;font-size:13px}.inputs input{vertical-align:middle}.inputs button:disabled{opacity:.4;cursor:default}#info{font-size:13px;padding:12px 18px;background:var(--surface-soft);color:var(--muted);overflow-wrap:anywhere;max-height:100px;overflow:auto;border-top:1px solid var(--line)}#fileMode{margin-right:auto}#paint{width:30px;height:26px;padding:1px;background:var(--surface);border:1px solid var(--line-strong);border-radius:6px}.bar [hidden]{display:none}
 @media(max-width:700px){.tools{flex-direction:row;top:10px;right:10px}}.guide{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;background:var(--surface-soft);border-top:1px solid var(--line);font-size:13px}.guide button{padding:7px 12px;font-size:13px}.guide button[aria-pressed=true]{background:var(--brand);color:var(--bg);border-color:var(--brand)}.guide[hidden]{display:none}button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.note{margin:26px 0 0;padding:18px 22px;border-left:4px solid var(--link);background:var(--surface-soft);font-size:14px;border-radius:0 10px 10px 0;color:var(--muted)}.note a{text-decoration:underline;color:var(--link)}.map{scroll-margin-top:100px}h1{font-size:clamp(36px,4vw,60px)}.hero{padding:52px 0 60px}.sample{display:block;font-size:14px;font-weight:600;margin:0 0 22px;color:var(--link)}.actions{margin-bottom:22px}@media(max-width:900px){.hero{padding:30px 0}.sample{margin-bottom:10px}h1{margin:16px 0}.grid{gap:18px}section.block{padding:36px 0}.map{width:100%}.hero{grid-template-columns:minmax(0,1fr)}.guide{padding:12px}h1+p{font-size:16px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 #download{padding:32px 36px;background:var(--surface-soft);border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;box-shadow:var(--shadow)}
 #download h2{font-size:26px;margin:6px 0}
@@ -42,7 +42,7 @@ SITE_HEADER
 <div class="area"><canvas tabindex="0" aria-label="滨河街区交互地图 / Interactive map"></canvas><div class="tools"><button id="plus" aria-label="放大 Zoom in">+</button><button id="minus" aria-label="缩小 Zoom out">−</button><button id="home" aria-label="复位 Reset">↺</button></div><output class="coords">Loading WASM…</output></div>
 <div class="guide"><span data-en="Bring to front">置于顶层</span><button data-layer="park" data-en="Park">公园</button><button data-layer="route" data-en="Trail">步道</button><button data-layer="stops" data-en="Stops">站点</button></div>
 <div id="info" role="status"></div>
-<div class="bar inputs"><input hidden type="file" accept=".geojson,.json" id="file"><button id="open" data-en="Open GeoJSON">打开 GeoJSON</button><button id="hole" data-en="Parcel">带孔地块</button><button id="cross" data-en="Cross 180°">跨越 180°</button><button id="restore" data-en="Demo">恢复示例</button><label><input type="color" id="paint" value="#e65a35"> <span data-en="Line color">线色</span></label><span data-en="≤ 8 MiB · WGS84">≤ 8 MiB · WGS84</span></div></div></section>
+<div class="bar inputs"><input hidden type="file" accept=".geojson,.json" id="file"><button id="open" data-en="Open GeoJSON">打开 GeoJSON</button><button id="hole" data-en="Parcel">带孔地块</button><button id="cross" data-en="Cross 180°">跨越 180°</button><button id="six" data-en="Six geometries">六类几何</button><button id="restore" data-en="Demo">恢复示例</button><label><input type="color" id="paint" value="#e65a35"> <span data-en="Line color">线色</span></label><span data-en="≤ 8 MiB · WGS84">≤ 8 MiB · WGS84</span></div></div></section>
 <section id="download" aria-labelledby="releaseTitle">
 <div><small>vENGINE_VERSION　/　PRE-RELEASE</small>
 <h2 id="releaseTitle" data-en="Try the same map on Windows and the web">在 Windows 和浏览器里试用同一张地图</h2>
@@ -50,7 +50,7 @@ SITE_HEADER
 <div><div class="actions">
 <a id="winDownload" class="btn primary" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows x64 ↓</a>
 <a id="webDownload" class="btn" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK ↓</a>
-</div><div class="links"><a data-page="bench" href="bench.html" data-en="10,000-point benchmark">万点性能对比</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
+</div><div class="links"><a data-page="bench" href="bench.html" data-en="Regression and performance">功能与性能报告</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
 <p class="fallback"><span data-en="GitHub mirrors">GitHub 备用下载</span>　
 <a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows</a><a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK</a><a href="REPO/releases/download/vENGINE_VERSION/SHA256SUMS.txt">SHA-256</a></p></div>
 </section>
@@ -83,7 +83,7 @@ SDK
 const $=s=>document.querySelector(s)
 const nodes=[...document.querySelectorAll('[data-en]')]
 nodes.forEach(n=>n.dataset.zh=n.innerHTML)
-let localName='', selected=null, error=''
+let localName='', activeLayer='', loadSerial=0, selected=null, error=''
 function inspect(hit){
  selected=hit
  const en=document.documentElement.lang==='en'
@@ -125,7 +125,7 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
  const ids=['park','route','stops']
  let atHome=true
  function resetCamera(){
-   if(localName)map.fitLayer('local')
+   if(activeLayer)map.fitLayer(activeLayer)
    else {map.reset();map.zoom(districtZoom()-initialZoom)}
    atHome=true
  }
@@ -133,8 +133,8 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
  for(const event of ['pointerdown','wheel','keydown'])$('canvas').addEventListener(event,()=>{atHome=false},{capture:true})
  for(const id of ['plus','minus'])$('#'+id).addEventListener('click',()=>{atHome=false})
  new ResizeObserver(()=>{if(atHome)resetCamera()}).observe($('canvas'))
- for (const id of [...ids,'local']) $('#'+id).onchange=e=>{map.setVisible(id,e.target.checked);inspect(null)}
- $('#paint').oninput=e=>map.setStyle(localName?'local':'route',{stroke:e.target.value})
+ for (const id of [...ids,'local']) $('#'+id).onchange=e=>{map.setVisible(id==='local'?activeLayer:id,e.target.checked);error='';inspect(null)}
+ $('#paint').oninput=e=>map.setStyle(activeLayer||'route',{stroke:e.target.value})
  $('#open').onclick=$('#choose').onclick=()=>$('#file').click()
  const order=[...document.querySelectorAll('[data-layer]')]
  function showOrder(){
@@ -157,6 +157,8 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
  function mode(name){
    error=''
    localName=name
+   $('.map').classList.toggle('local-mode',!!name)
+   $(name?'.map .bar':'.area').appendChild($('.map .tools'))
    $('.guide').hidden=!!name
    if(!name)ids.forEach((id,i)=>map.moveLayer(id,i))
    for(const id of ids){
@@ -173,16 +175,20 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
    inspect(null)
  }
  $('#restore').onclick=()=>{
-   if(localName)map.removeLayer('local')
+   ++loadSerial
+   if(activeLayer)map.removeLayer(activeLayer)
+   activeLayer=''
    mode('')
    map.setStyle('route',{stroke:'#e65a35'})
    resetCamera()
  }
- function loadLayer(name,data){
-   map.addGeoJSON('pending',data)
-   try{map.fitLayer('pending')}finally{map.removeLayer('pending')}
-   if(localName)map.removeLayer('local')
-   map.addGeoJSON('local',data)
+ function loadLayer(name,data,serial=++loadSerial){
+   if(serial!==loadSerial)return
+   const next=activeLayer==='local'?'alternate':'local'
+   map.addGeoJSON(next,data)
+   try{map.fitLayer(next)}catch(err){map.removeLayer(next);throw err}
+   if(activeLayer)map.removeLayer(activeLayer)
+   activeLayer=next
    mode(name)
    atHome=true
  }
@@ -192,7 +198,7 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
      {type:'Feature',properties:{route:'179° E → 179° W'},geometry:{type:'LineString',coordinates:[ports[0],[179.5,12.2],[180,12.26],[-179.5,12.2],ports[1]]}},
      {type:'Feature',properties:{ports:2},geometry:{type:'MultiPoint',coordinates:ports}}
    ]})
-   map.setStyle('local',{stroke:'#cf512c',fill:'#ffffff',width:4,radius:7})
+   map.setStyle(activeLayer,{stroke:'#cf512c',fill:'#ffffff',width:4,radius:7})
    $('#paint').value='#cf512c'
  }
  $('#hole').onclick=()=>{
@@ -201,19 +207,26 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
      [[119.98,29.993],[119.98,30.008],[120.008,30.01],[120.014,29.994],[119.98,29.993]]
    ]}})
  }
+ $('#six').onclick=()=>{
+   const raw=Uint8Array.from(atob("DATELINE_BYTES"),c=>c.charCodeAt(0))
+   loadLayer('dateline.geojson',new TextDecoder().decode(raw))
+ }
  const scene=new URLSearchParams(location.search).get('demo')
- if(scene==='hole'||scene==='cross')$('#'+scene).click()
+ if(['hole','cross','six'].includes(scene))$('#'+scene).click()
  if(scene&&location.hash==='#map')requestAnimationFrame(()=>$('#map').scrollIntoView({block:'center'}))
  $('#file').onchange=async e=>{
    const f=e.target.files[0]
    if(!f)return
    e.target.value=''
+   const serial=++loadSerial
    try{
      if(f.size>8388608)throw Error('8 MiB limit')
-     const data=JSON.parse(await f.text())
-     loadLayer(f.name,data)
+     const data=await f.text()
+     if(serial!==loadSerial)return
+     loadLayer(f.name,data,serial)
      $(".map").scrollIntoView({block:"nearest"})
    }catch(err){
+     if(serial!==loadSerial)return
      $(".map").scrollIntoView({block:"nearest"})
      error=(document.documentElement.lang==='en'?'Unable to load · ':'加载失败 · ')+err.message.slice(0,180)
      inspect(null)
