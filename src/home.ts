@@ -27,7 +27,7 @@ function language(en:boolean){
  $<HTMLMetaElement>('meta[property="og:url"]').content=canonical
  $<HTMLMetaElement>('meta[property="og:locale"]').content=en?'en_US':'zh_CN'
  $<HTMLMetaElement>('meta[property="og:locale:alternate"]').content=en?'zh_CN':'en_US'
- const description=en?'2D Beta · Explore GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.':zhDescription
+ const description=en?'Stable 2D · Explore GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.':zhDescription
  for(const tag of document.querySelectorAll<HTMLMetaElement>('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=document.title
  for(const tag of document.querySelectorAll<HTMLMetaElement>('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=description
  const ld=$('script[type="application/ld+json"]')
