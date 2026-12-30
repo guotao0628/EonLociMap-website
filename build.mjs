@@ -50,6 +50,15 @@ const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
 if(!html.includes('async function createMap')||!html.includes('v'+version))throw Error('Invalid web preview')
 mkdirSync('docs',{recursive:true})
 write('docs/index.html',html)
+for(const x of [0,1]){
+ mkdirSync('docs/tiles/1/'+x,{recursive:true})
+ for(const y of [0,1]){
+  const path='tiles/1/'+x+'/'+y+'.png'
+  const png=file(path)
+  if(png.readUInt32BE(0)!==0x89504e47||png.readUInt32BE(16)!==256||png.readUInt32BE(20)!==256)throw Error('Invalid sample '+path)
+  write('docs/'+path,png)
+ }
+}
 for(const [id] of routes)for(const en of [false,true]){
  const output=page(id,en,mark,version,metrics)
  write('docs/'+id+(en?'-en':'')+'.html',output)

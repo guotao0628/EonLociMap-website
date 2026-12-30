@@ -29,6 +29,7 @@
 .links a{text-decoration:underline;text-underline-offset:3px;color:var(--link)}
 @media(max-width:650px){#download{padding:24px 20px}.tag{letter-spacing:0}.actions{gap:10px}#download .btn{font-size:13px}#download h2{font-size:22px}}
 SITE_CSS
+#xyzLoad[hidden]{display:none}#xyzCanvas{min-height:400px}#xyzView .guide{column-gap:8px;row-gap:2px}
 </style>
 </head>
 <body>
@@ -46,7 +47,7 @@ SITE_HEADER
 <section id="download" aria-labelledby="releaseTitle">
 <div><small>vENGINE_VERSION　/　PRE-RELEASE</small>
 <h2 id="releaseTitle" data-en="Try the same map on Windows and the web">在 Windows 和浏览器里试用同一张地图</h2>
-<p data-en="Both packages include the seven-feature GeoJSON sample. Click Lookout bridge to inspect station 3. The Windows executable is unsigned and intended for development testing.">两个包都附带 7 个要素的 GeoJSON 示例。点选观景桥可查看 3 号站点。Windows 程序未签名，仅供开发测试。</p></div>
+<p data-en="Both packages include four numbered XYZ tiles and a seven-feature district. The Windows build is unsigned and intended for development testing.">两个包都附带 4 张编号 XYZ 瓦片和 7 个要素的街区示例。Windows 程序未签名，仅供开发测试。</p></div>
 <div><div class="actions">
 <a id="winDownload" class="btn primary" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows x64 ↓</a>
 <a id="webDownload" class="btn" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK ↓</a>
@@ -56,9 +57,21 @@ SITE_HEADER
 </section>
 <section class="block" id="features"><small>01　/　ENGINE</small><h2 data-en="Inside the preview">预览版能做什么</h2>
 <div class="grid"><article><small>01.1　/　VIEW</small><h3 data-en="Inspect overlapping features">查看重叠要素</h3><p data-en="Click the middle station, Lookout bridge. Bring the trail to the front and click the same spot to inspect the line instead.">点击中间的 3 号站“观景桥”，再把步道置于顶层。点击同一位置，即可查看步道的属性。</p></article>
-<article><small>01.2　/　SOURCE</small><h3 data-en="Choose a source">切换到自己的瓦片</h3><p data-en="The web SDK accepts a custom XYZ URL. The example above renders fictional streets locally without network tile requests.">网页 SDK 可接入自有 XYZ 瓦片地址。上方街区由 Rust 在本地绘制，不请求在线地图服务。</p></article>
+<article><small>01.2　/　XYZ</small><h3 data-en="Reuse visible tiles">复用可见瓦片</h3><p data-en="Windows and Web share a request queue and cache policy. Pan across the same world twice and check the request count.">Windows 与 Web 采用相同的请求调度和缓存策略。试着水平拖动编号地图，观察重复区域的请求次数。</p><a href="#xyz" data-en="Try XYZ tiles →">试用编号瓦片 →</a></article>
 <article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Render points, lines and polygons with holes, including multipart features. Try Cross 180° to see a short route from 179°E to 179°W.">支持 GeoJSON 点、线、带孔多边形及其多部件形式。点击“跨越 180°”，查看从东经 179° 到西经 179° 的短航线。</p></article></div></section>
 <div class="note" data-en="Use WGS84 longitude and latitude. Supply IDs larger than 9,007,199,254,740,991 as strings. GeometryCollection and null geometries are unsupported.">使用 WGS84 经纬度。超过 9,007,199,254,740,991 的整数 ID 请用字符串保存。暂不支持 GeometryCollection 和空几何。</div>
+<section class="block" id="xyz" aria-labelledby="xyzTitle">
+<small>01.4　/　XYZ</small>
+<h2 id="xyzTitle" data-en="Four tiles, repeating worlds">四张瓦片，重复的世界</h2>
+<p data-en="Load the four numbered images from this site. Drag horizontally and watch the cache. The sample covers zoom 1 only. Use Reset to return after zooming.">加载本站的四张编号图片，左右拖动，观察缓存和请求次数。样例只包含第 1 级，缩放后可按复位返回。</p>
+<div class="actions"><button class="primary" id="xyzLoad" data-en="Load tiles">加载瓦片</button>
+<button id="xyzReset" disabled data-en="Reset">复位</button>
+<button id="xyzRefresh" disabled data-en="Refresh tiles">刷新瓦片</button>
+<a data-page="api" href="api.html" data-en="SDK reference →">查看接口 →</a></div>
+<div id="xyzView" hidden style="border-radius:14px;overflow:hidden;margin-top:18px;background:var(--surface-soft)">
+<canvas tabindex="0" aria-label="编号瓦片 / Numbered XYZ tiles" id="xyzCanvas"></canvas>
+<div class="guide"><span data-en="Requests">累计请求</span><b id="xyzCount">0</b> · <span data-en="Cached">已缓存</span><b id="xyzReady">0</b> · <span data-en="Decoded pixels">像素占用估算</span><b id="xyzBytes">0 KiB</b> · <span data-en="Failed">失败</span><b id="xyzFailed">0</b></div>
+</div></section>
 <section class="block" id="start"><small>02　/　QUICK START</small><h2 data-en="Use the map in your project">在项目中使用地图</h2>
 <h3 data-en="Web · Load a GeoJSON layer">Web · 加载 GeoJSON 图层</h3><p data-en="Serve the SDK, WASM and sample data from the same site. Give the canvas a CSS width and height. Run this code as a JavaScript module.">将 SDK、WASM 和示例数据放在同一静态站点，给 canvas 设置宽高，在 JavaScript 模块中运行以下示例。</p>
 <pre><code>import { createMap } from './map.js'
@@ -113,11 +126,38 @@ $('#lang').onclick=()=>{
 }
 // Fit both endpoints and keep the trail clear of the controls and coordinate readout.
 function districtZoom(){
- const c=$('canvas')
+ const c=$('#map canvas')
  return 12 + Math.log2(Math.min(1,(Math.max(80,c.clientWidth-48))/640,(Math.max(80,c.clientHeight-120))/252))
 }
 const initialZoom=districtZoom()
-createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:initialZoom,onPick:hit=>{error="";inspect(hit)},onView:(x,y,z)=>{
+const wasmBytes=Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0))
+let xyzViewer
+$('#xyzLoad').onclick=async()=>{
+ const load=$('#xyzLoad')
+ load.disabled=true
+ $('#xyzView').hidden=false
+ try{
+  xyzViewer=await createMap($('#xyzCanvas'),wasmBytes,{
+    center:[0,0],zoom:1,xyz:'./tiles/{z}/{x}/{y}.png',onView(){
+     if(!xyzViewer)return
+     const s=xyzViewer.tileStats()
+     $('#xyzCount').textContent=s.started
+     $('#xyzReady').textContent=s.ready
+     $('#xyzBytes').textContent=(s.bytes/1024)+' KiB'
+     $('#xyzFailed').textContent=s.failed
+    }
+  })
+  load.hidden=true
+  for(const action of ['#xyzReset','#xyzRefresh'])$(action).disabled=false
+  $('#xyzReset').onclick=()=>xyzViewer.reset()
+  $('#xyzRefresh').onclick=()=>{xyzViewer.reset();xyzViewer.refreshXYZ()}
+ }catch{
+  load.disabled=false
+  $('#xyzFailed').textContent='WASM'
+ }
+}
+addEventListener('pagehide',e=>{if(!e.persisted)xyzViewer?.destroy()})
+createMap($('#map canvas'),wasmBytes,{zoom:initialZoom,onPick:hit=>{error="";inspect(hit)},onView:(x,y,z)=>{
  $('output').textContent=x.toFixed(4)+'°  /  '+y.toFixed(4)+'°   ·   Z '+z.toFixed(2)
 }}).then(map=>{
  $('#plus').onclick=()=>map.zoom(1)
@@ -130,9 +170,9 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
    atHome=true
  }
  $('#home').onclick=resetCamera
- for(const event of ['pointerdown','wheel','keydown'])$('canvas').addEventListener(event,()=>{atHome=false},{capture:true})
+ for(const event of ['pointerdown','wheel','keydown'])$('#map canvas').addEventListener(event,()=>{atHome=false},{capture:true})
  for(const id of ['plus','minus'])$('#'+id).addEventListener('click',()=>{atHome=false})
- new ResizeObserver(()=>{if(atHome)resetCamera()}).observe($('canvas'))
+ new ResizeObserver(()=>{if(atHome)resetCamera()}).observe($('#map canvas'))
  for (const id of [...ids,'local']) $('#'+id).onchange=e=>{map.setVisible(id==='local'?activeLayer:id,e.target.checked);error='';inspect(null)}
  $('#paint').oninput=e=>map.setStyle(activeLayer||'route',{stroke:e.target.value})
  $('#open').onclick=$('#choose').onclick=()=>$('#file').click()
@@ -151,7 +191,7 @@ createMap($('canvas'),Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0)),{zoom:i
  }
  showOrder()
  $('.map').addEventListener('change',showOrder)
- $('canvas').addEventListener('keydown',e=>{
+ $('#map canvas').addEventListener('keydown',e=>{
    if(e.key==='Home'){e.preventDefault();e.stopImmediatePropagation();resetCamera()}
  },true)
  function mode(name){

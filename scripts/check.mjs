@@ -42,8 +42,13 @@ const dateline=read('docs/dateline.geojson')
 assert.equal(JSON.parse(dateline).features.length,6)
 assert(index.includes(dateline.toString('base64')))
 assert(index.includes("id=\"six\""))
+assert(index.includes("id=\"xyzLoad\""))
+for(const x of [0,1])for(const y of [0,1])assert(existsSync('docs/tiles/1/'+x+'/'+y+'.png'))
 for(const lang of ['','-en']){
  const bench=read('docs/bench'+lang+'.html','utf8')
+ assert(bench.includes('v'+data.version+'/web/tiles.mjs'))
+ const api=read('docs/api'+lang+'.html','utf8')
+ for(const method of ['setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html')
