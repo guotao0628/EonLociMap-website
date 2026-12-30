@@ -47,17 +47,17 @@ export function page(id,en,mark,version,metrics){
  const lang=en?'en':'zh-CN'
  let title,intro,body
  if(id==='product'){
- title=t('同一份地理数据，两种使用方式','One dataset, two ways to explore')
- intro=t('EonLociMap 是开源二维地图引擎。用浏览器快速查看 GeoJSON，或在 Windows 离线环境中逐个检查要素。','EonLociMap is an open-source 2D map engine. Explore GeoJSON in a browser or inspect individual features offline on Windows.')
+ title=t('二三维一体化前端底层库','A unified mapping library for 2D and 3D')
+ intro=t('面向桌面、Web 和移动应用。开发者负责业务界面，地图库负责数据、图层、绘制和交互。当前提供 Windows 和 Web 二维预览。','EonLociMap aims to handle data, layers, rendering and interaction for desktop, web and mobile apps. The current preview supports 2D on Windows and the web.')
  body=grid(tile('01 / WINDOWS',t('离线查看','Offline inspection'),t('解压便携包，打开内置街区或传入自己的文件。按 1–3 切换图层，在标题栏查看属性。','Unpack the portable app. Open a file or try the district demo. Toggle layers with 1–3 and read attributes in the title bar.'),btn(link('guide')+'#windows','Windows x64')),
  tile('02 / WEB',t('嵌入网页','Embed a map'),t('在页面中载入 WebAssembly，通过 JavaScript 管理图层、设置样式、监听点击。SDK 附带 TypeScript 声明。','Load WebAssembly, manage layers, style features and handle clicks from JavaScript. TypeScript declarations are included.'),btn(link('api'),'Web SDK')),
  tile('03 / DATA',t('数据留在本地','Local data'),t('官网示例和本地文件在浏览器中处理。仅当开发者自行配置 XYZ 服务时，SDK 才会请求外部瓦片。','The demo and your files are processed in the browser. The SDK requests external tiles only if you configure an XYZ service.'),demo('river')))
  +section(t('适用边界','Scope'),t('当前采用 CPU 绘制和 Web 墨卡托视图，面向小型 WGS84 数据。支持点、线、带孔面和多部件几何。暂不支持空几何、GeometryCollection、三维场景或数据编辑。','CPU rendering and Web Mercator views target small WGS84 datasets. Points, lines, polygons with holes and multipart geometries are supported. Null geometries, GeometryCollection, 3D and editing are unavailable.'),btn(link('bench'),t('查看实测数据','See measurements')))
- +section(t('三维与跨端规划','3D and cross-platform roadmap'),t('后续版本计划在保持二维轻量路径的同时，引入地形、城市模型和矢量拉伸。目标平台包括桌面端、Web 端和移动端。以下均为规划，不代表当前可用能力。','Future releases plan to add terrain, city models and extruded vectors while keeping the lightweight 2D path. The target platforms are desktop, web and mobile. These are plans, not current capabilities.'),
- grid(tile('DESKTOP',t('桌面三维','Desktop 3D'),t('Windows 优先引入 wgpu 后端，复用现有 Rust 核心，支持地形和 3D Tiles 模型。','Windows first with a wgpu backend, reusing the Rust core for terrain and 3D Tiles.')),
- tile('WEB',t('Web 三维','Web 3D'),t('WebGPU 优先、WebGL2 回退，沿用 WASM 与 TypeScript 接口，无 GPU 时回退二维。','WebGPU first with WebGL2 fallback, keeping the WASM and TypeScript API and 2D fallback.')),
- tile('MOBILE',t('移动三维','Mobile 3D'),t('iOS Metal 与 Android Vulkan 绑定，触控交互与性能分级，共享同一套渲染核心。','iOS Metal and Android Vulkan bindings with touch input and performance tiers on the same core.')))
- +note(t('三维规划详情见版本页。当前下载包仍为二维预览，不包含地形或模型渲染。','See the releases page for 3D planning. Current downloads remain 2D previews without terrain or model rendering.')))
+ +section(t('一份地图，三种视图 · 规划','One map, three views · Planned'),t('在平面地图上选中一栋楼，倾斜查看建筑高度，再切到三维地球查看周边地形。三种视图将共享数据源、图层顺序、样式和选中对象。','Select a building on the flat map, tilt to inspect its height, then switch to the globe to see nearby terrain. All views will share sources, layer order, styles and selection.'),
+ grid(tile('DESKTOP',t('桌面端','Desktop'),t('从 Windows 可嵌入视图起步，验证多窗口、离线数据和图形设备恢复。','Start with an embeddable Windows view. Test multiple windows, offline data and graphics recovery.')),
+ tile('WEB',t('Web 端','Web'),t('WebGPU 优先、WebGL2 回退，沿用 WASM 与 TypeScript 接口，无 GPU 时回退二维。','WebGPU first with WebGL2 fallback, keeping the WASM and TypeScript API and 2D fallback.')),
+ tile('MOBILE',t('移动端','Mobile'),t('计划提供 iOS Swift 和 Android Kotlin 绑定，验证触控、前后台切换与内存压力。','Plan Swift bindings for iOS and Kotlin bindings for Android. Test gestures, app resume and memory pressure.')))
+ +note(t('当前下载包不包含三维渲染或原生移动 SDK。','Current downloads exclude 3D rendering and native mobile SDKs.'))+btn(link('roadmap'),t('查看三维规划','Explore the 3D roadmap')))
  }
  if(id==='scenarios'){
  title=t('从一个地图问题开始','Start with a map question')
@@ -178,13 +178,13 @@ map.fitLayer('sites')
  +'<tr><td><code>v0.1.0</code></td><td>'+t('源码快照','Source snapshot')+'</td><td>'+t('早期源码归档，无对应预编译包和完整验收记录。','Early source archive without prebuilt packages or full acceptance records.')+'</td><td>'+t('仅用于历史参考。','For historical reference only.')+'</td></tr>'
  +'</tbody></table>')
  +section(t('历史预览','Earlier builds'),t('旧版 v0.2.0 预览已撤回。早期 v0.1.0 仅为源码快照。请按当前完整标签选择下载，不要仅按数字大小判断先后。','The former v0.2.0 preview was withdrawn. The original v0.1.0 was a source snapshot. Use the current full tag instead of sorting by version number.'))
- +section(t('三维与移动端规划','3D and mobile planning'),t('计划在共享地图内核上探索地形、三维瓦片和矢量拉伸。目标平台包括 Windows、WebAssembly、iOS 和 Android。','Future work will explore terrain, 3D tiles and vector extrusion in the shared map engine. Target platforms include Windows, WebAssembly, iOS and Android.'),
- grid(tile('01 / SCENE',t('三维场景','3D scene'),t('SceneView 相机、深度缓冲、基础三维几何与拾取。WebGPU 优先，WebGL2 回退，无 GPU 时回退二维。','SceneView camera, depth buffer, basic 3D geometry and picking. WebGPU first, WebGL2 fallback, 2D fallback without GPU.')),
- tile('02 / TERRAIN',t('地形','Terrain'),t('支持 Terrain-RGB 和 quantized-mesh 高程瓦片，叠加现有 XYZ 影像。','Terrain-RGB and quantized-mesh elevation tiles with existing XYZ imagery overlay.')),
- tile('03 / TILES',t('三维瓦片','3D Tiles'),t('加载 3D Tiles 1.0/1.1 的 b3dm、i3dm、pnts 和 glb，按屏幕空间误差调度 LOD。','Load 3D Tiles 1.0/1.1 b3dm, i3dm, pnts and glb with screen-space-error LOD scheduling.')),
- tile('04 / VECTOR',t('矢量拉伸','Vector extrusion'),t('MVT 和 GeoJSON 建筑白模、体块样式与三维标注，保持二维/三维样式语义一致。','MVT and GeoJSON building extrusion, volume styling and 3D labels with consistent 2D/3D semantics.')),
- tile('05 / MOBILE',t('移动端','Mobile'),t('iOS Metal 与 Android Vulkan 绑定，单指平移、双指缩放旋转，按设备能力分级 LOD。','iOS Metal and Android Vulkan bindings, one-finger pan and two-finger zoom/rotate with device-tiered LOD.')),
- tile('06 / FALLBACK',t('降级策略','Fallback'),t('桌面和 Web 保留二维 CPU 路径；三维初始化失败时返回能力报告，不阻塞现有业务。','Keep the 2D CPU path on desktop and web; return capability reports on 3D init failure without blocking existing workflows.')))
+ +section(t('二三维一体化路线 · 规划','Unified 2D and 3D roadmap · Planned'),t('先在桌面与 Web 验证共享视图，再用同一份数据在 iOS 和 Android 真机验收。以下编号为工程任务，不对应发布版本。','First verify shared map state on desktop and web. Then replay the same data on iOS and Android devices. These are milestones, not release numbers.'),
+ grid(tile('M11 / SCENE',t('平面、倾斜与地球','Flat, tilted and globe views'),t('选中站点 3 并隐藏步道。切换视图往返 20 次，位置偏差不超过 1 个逻辑像素，选择与样式保持不变。','Select stop 3 and hide the trail. After 20 round trips, keep the anchor within one logical pixel and preserve selection and styles.')),
+ tile('M12 / TERRAIN',t('地形','Terrain'),t('支持 Terrain-RGB 和 quantized-mesh 高程瓦片，叠加现有 XYZ 影像。','Terrain-RGB and quantized-mesh elevation tiles with existing XYZ imagery overlay.')),
+ tile('M13 / TILES',t('三维瓦片','3D Tiles'),t('加载 3D Tiles 1.0/1.1 的 b3dm、i3dm、pnts 和 glb，按屏幕空间误差调度 LOD。','Load 3D Tiles 1.0/1.1 b3dm, i3dm, pnts and glb with screen-space-error LOD scheduling.')),
+ tile('M14 / VECTOR',t('矢量拉伸','Vector extrusion'),t('MVT 和 GeoJSON 建筑白模、体块样式与三维标注，保持二维/三维样式语义一致。','MVT and GeoJSON building extrusion, volume styling and 3D labels with consistent 2D/3D semantics.')),
+ tile('M15 / MOBILE',t('移动端真机验证','Mobile device tests'),t('分别在 iOS 和 Android 验证触控与后台恢复。中端设备 720p 连续运行 30 分钟，目标帧间隔 P95 不超过 33 ms。','Test gestures and resume on iOS and Android. Target a P95 frame interval of 33 ms or less over 30 minutes at 720p on midrange devices.')),
+ tile('2D / FALLBACK',t('三端降级','Fallback on every platform'),t('三维不可用时报告原因，保留二维图层和选择。默认二维应用无需加载模型与地形。','Report why 3D is unavailable and preserve 2D layers and selection. Default 2D apps need no terrain or model downloads.')))
  +note(t('三维与移动端属于长期规划，当前 v'+version+' 仍为二维开发预览，不包含地形、模型或移动端 SDK。','3D and mobile are long-term plans. The current v'+version+' remains a 2D developer preview without terrain, models or mobile SDKs.')))
  +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('混合几何图层拾取、瓦片缓存和浏览器组件反复挂载后的内存使用。','Mixed-geometry picking, tile caching and memory after repeated browser mounts.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
  +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))

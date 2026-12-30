@@ -4,6 +4,8 @@
 
 [中文](https://guotao0628.github.io/EonLociMap-website/) · [English](https://guotao0628.github.io/EonLociMap-website/?lang=en) · [Engine](https://github.com/guotao0628/EonLociMap) · [Apache-2.0](LICENSE)
 
+EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前仅提供 Windows 与 Web 二维预览。见[开发规划](docs/roadmap.html)。
+
 双击 docs/index.html 即可离线运行。页面内嵌 Rust WASM 和地图适配器，模拟街区不对应实际道路。
 
 ## 构建和检查 · Build and check
