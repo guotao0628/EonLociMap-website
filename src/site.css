@@ -183,3 +183,5 @@ code{overflow-wrap:anywhere;font:600 14px/1.65 Consolas,monospace;background:var
 #download .fallback a+a{margin-left:12px}
 @media(max-width:600px){.menu.open .mobile-download{display:block}}
 @media(max-width:365px){.end{gap:4px}.brand{font-size:16px;gap:5px}.end button,.end a{padding:7px}}
+
+.points-report{margin:26px 0 32px}.points-report h3{margin:0 0 10px}.points-report table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}.points-report th,.points-report td{width:35%;text-align:right;white-space:nowrap;padding:12px}.points-report :is(th,td):first-child{width:30%;text-align:left}.points-report tbody tr:nth-child(odd){background:color-mix(in srgb,currentColor 4%,transparent)}@media(max-width:640px){.points-report table{font-size:12px;min-width:0}.points-report :is(th,td){padding:9px 3px}}

@@ -131,13 +131,29 @@ map.fitLayer('sites')
  }
  if(id==='bench'){
  title=t('性能与绘制一致性','Performance and rendering parity')
- intro=t('单次本地测试，使用同一份 7 要素合成街区。数值仅反映该设备和数据集，不代表大图层性能或浏览器帧率。','One local run on the same seven-feature synthetic scene. Results apply to this machine and dataset only. They do not measure large layers or browser frame rate.')
+ intro=t('比较两个版本在一万点图层上的绘制与拾取耗时，再用 7 要素街区检查双端画面。数据来自本机 CPU 测试，不代表浏览器帧率。','Compare drawing and picking on a 10,000-point layer, then check pixel parity on a seven-feature scene. These local CPU measurements exclude browser presentation.')
  const m=metrics
+ const perf=m.points
+ const cells=(arr,scale=1)=>arr.map(x=>(x*scale).toFixed(3)).join(' / ')
+ const tables=['windows','wasm'].map(k=>{
+   const [before,after]=[perf.baseline[k],perf.candidate[k]]
+   const platform=k==='windows'?'Windows x64':'WASM · Node.js'
+   const timing=(label,metric,unit,scale)=>'<tr><td>'+label+' ('+unit+')</td><td>'+cells(before[metric],scale)+'</td><td>'+cells(after[metric],scale)+'</td></tr>'
+   return '<article class="points-report"><h3>'+platform+'</h3><div style="overflow-x:auto"><table><thead><tr><th>'+t('指标','Metric')+'</th><th>alpha.1</th><th>alpha.2</th></tr></thead><tbody>'+
+   timing(t('平移绘制','Pan & draw'),'render','ms',1)+timing(t('命中','Hit'),'hit','µs',1000)+timing(t('未命中','Miss'),'miss','µs',1000)+timing(t('加载','Load'),'load','ms',1)+
+   '<tr><td>'+t('峰值内存','Peak memory')+' (MiB)</td><td>'+(before.peakBytes/1048576).toFixed(2)+'</td><td>'+(after.peakBytes/1048576).toFixed(2)+'</td></tr></tbody></table></div></article>'
+ }).join('')
+ const report=section(t('一万点图层 · 版本对比','10,000 points · version comparison'),t('耗时每格依次列出 P50 / P95。绘制以毫秒计，拾取以微秒计。','Timings show P50 / P95. Drawing is in milliseconds and picking in microseconds.'),
+ tables+'<p>'+esc(m.cpu)+' · Windows x64 · Node.js '+m.node+'</p><p>'+t('同一台电脑上交替测量两个版本，各 10 轮。每轮使用新的 Windows 进程和 WASM 实例。100 × 100 点网格，视口为 960 × 600，缩放级别 12，仅显示其中一部分。每项预热 20 次，再计时 120 次平移绘制、300 次命中、300 次空白拾取。','Ten interleaved runs per version with fresh Windows processes and WASM instances. A 960 × 600 viewport at zoom 12 shows part of a 100 × 100 grid. After 20 warm-ups per operation, each run measures 120 pan frames, 300 hits and 300 misses.')+'</p>'+
+ '<p>'+t('Windows 峰值工作集和 WASM 线性内存分别取十轮最大值。WASM 不含 JS 堆，拾取含命令编解码。Windows 测试程序每帧新建画布。加载每轮只测一次，P95 等于十次中的最大值，受后台负载影响明显。请在同一平台内比较新旧版本。','Memory is the maximum Windows working set or WASM linear memory over ten runs. WASM excludes the JS heap, and its picking includes command encoding. The Windows harness creates a new surface per frame. Load is sampled once per run. Its P95 is the maximum of ten samples and sensitive to background load. Compare versions within each platform.')+'</p>'+
+ '<p>'+t('WASM 的 10 次加载中，alpha.2 的最慢一次比上版更长。为检查波动，另外交替测试每版 50 次，仅计入同一万点输入的序列化和加载。每次新建实例，复用已编译的模块。这组数据单独统计，P95 为 ','The slowest of ten WASM loads took longer in alpha.2. A separate run alternated 50 loads per version with a fresh instance and an already compiled module. Timing includes serialization and loading of the same 10,000 points. This separate P95 was ')+perf.loadP95.join(' ms → ')+' ms.</p>'+
+ '<a href="points.json">'+t('下载原始数据','Raw measurements')+' ↓</a>　<a href="'+repo+'/blob/v'+version+'/BENCHMARK.md">'+t('复现实验','Reproduce the benchmark')+' ↗</a>')
+
  function result(name,label,values){
  const a=[...values].sort((a,b)=>a-b)
  return '<article class="tile kpi"><small>'+name+' · '+label+'</small><strong class="num">'+((a[29]+a[30])/2).toFixed(3)+' ms</strong><p>P95　'+a[56].toFixed(3)+' ms</p></article>'
  }
- body=grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
+ body=report+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
  +section(t('测试环境和方法','Environment and method'),esc(m.cpu)+' · Windows x64 · Node.js '+m.node+' · v'+version+' · 960 × 600',
  '<p>'+t('每项预热 10 次，再连续计时 60 次。绘制测量 WASM 生成一帧的耗时，不含下载、编译、DOM 和屏幕合成。拾取测量对 3 号站的调用，包括 JSON 编解码。P95 取排序后第 57 项。','Each test warms up ten times before 60 timed calls. Draw measures one WASM frame excluding downloads, compilation, DOM and compositing. Picking measures station 3 including JSON encoding and decoding. P95 is the 57th sorted value.')+'</p><p>'+t('另外读取 Windows 离屏帧并与 WASM 帧逐像素比较，任一通道不同计为一个不同像素。','A separate comparison counts each pixel with any RGBA channel difference between the Windows and WASM offscreen frames.')+'</p>')
  +section(t('复现测试','Reproduce the run'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
@@ -154,9 +170,10 @@ map.fitLayer('sites')
  if(id==='roadmap'){
  title=t('版本与开发路线','Releases and roadmap')
  intro=t('以完整标签选择预览包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
- body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('支持本地 GeoJSON、图层顺序与样式、多部件拾取和跨日期变更线定位。改进拖动误触、宽画布拾取及资源清理。','Local GeoJSON, layer ordering and styling, multipart picking and antimeridian fitting. Improves drag handling, wide-canvas picking and cleanup.'),btn(home+'#download',t('下载与校验','Download and verify')))
+ body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('万点图层按视口筛选候选点，复用绘制缓冲区并减少加载时的内存占用。','Point layers use viewport filtering, reusable drawing buffers and less memory during loading.'),btn(home+'#download',t('下载与校验','Download and verify')))
  +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期预览包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent previews to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
- +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('Windows x64 与 Web SDK；本地 GeoJSON 点线面、多部件、图层样式与拾取；跨 180° 定位；XYZ 瓦片接入。','Windows x64 and Web SDK; local GeoJSON points, lines, polygons, multipart, styling and picking; antimeridian fitting; XYZ tiles.')+'</td><td>'+t('仅供开发测试。','For development testing only.')+'</td></tr>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('纯点图层加速绘制和拾取，减少加载与连续平移时的内存分配。','Faster drawing and picking for point-only layers with fewer allocations during loading and panning.')+'</td><td>'+t('仅供开发测试。','For development testing only.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.1">v0.1.0-alpha.1</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('本地 GeoJSON、图层样式、多部件拾取和跨日期变更线定位。','Local GeoJSON, layer styling, multipart picking and antimeridian fitting.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
  +'<tr><td><code>v0.2.0</code></td><td>'+t('已撤回','Withdrawn')+'</td><td>'+t('早期二维地图开发预览。','Earlier preview of the 2D map engine.')+'</td><td>'+t('请勿使用，回退到 v'+version+'。','Do not use; roll back to v'+version+'.')+'</td></tr>'
  +'<tr><td><code>v0.1.0</code></td><td>'+t('源码快照','Source snapshot')+'</td><td>'+t('早期源码归档，无对应预编译包和完整验收记录。','Early source archive without prebuilt packages or full acceptance records.')+'</td><td>'+t('仅用于历史参考。','For historical reference only.')+'</td></tr>'
  +'</tbody></table>')
@@ -169,7 +186,7 @@ map.fitLayer('sites')
  tile('05 / MOBILE',t('移动端','Mobile'),t('iOS Metal 与 Android Vulkan 绑定，单指平移、双指缩放旋转，按设备能力分级 LOD。','iOS Metal and Android Vulkan bindings, one-finger pan and two-finger zoom/rotate with device-tiered LOD.')),
  tile('06 / FALLBACK',t('降级策略','Fallback'),t('桌面和 Web 保留二维 CPU 路径；三维初始化失败时返回能力报告，不阻塞现有业务。','Keep the 2D CPU path on desktop and web; return capability reports on 3D init failure without blocking existing workflows.')))
  +note(t('三维与移动端属于长期规划，当前 v'+version+' 仍为二维开发预览，不包含地形、模型或移动端 SDK。','3D and mobile are long-term plans. The current v'+version+' remains a 2D developer preview without terrain, models or mobile SDKs.')))
- +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('大图层拾取、瓦片缓存和浏览器组件反复挂载后的内存使用。','Large-layer picking, tile caching and memory after repeated browser mounts.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
+ +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('混合几何图层拾取、瓦片缓存和浏览器组件反复挂载后的内存使用。','Mixed-geometry picking, tile caching and memory after repeated browser mounts.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
  +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))
  }
  const url='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'-en':'')+'.html'

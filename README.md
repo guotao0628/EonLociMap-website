@@ -8,7 +8,7 @@
 
 ## 构建和检查 · Build and check
 
-从 [v0.1.0-alpha.1](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.1) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本，在本仓库根目录执行下列命令。参数指向包含 map.js、eonloci_wasm.wasm 和 river.geojson 的解压目录。
+从 [v0.1.0-alpha.2](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.2) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本，在本仓库根目录执行下列命令。参数指向包含 map.js、eonloci_wasm.wasm 和 river.geojson 的解压目录。
 
 Extract the verified Web SDK from the linked preview. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and the sample GeoJSON.
 
@@ -33,3 +33,13 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 发布前将原始 ZIP 和 SHA256SUMS.txt 保存在 docs/downloads/v{version}/。保留原有文件名、字节和换行格式。首页优先使用站内文件，GitHub Releases 提供相同版本的备用下载。
 
 Run node scripts/check.mjs to verify the sitemap, links, embedded SDK, sample and ZIP checksums. Run node scripts/links.cjs with Playwright and Edge to test the external pages and actual downloads. Pass the deployed site URL with a trailing slash to repeat the browser test after publishing.
+
+## 万点性能对比 · 10,000-point benchmark
+
+[复现方法 · Method](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-alpha.2/BENCHMARK.md)
+
+按相同方法做两组测试，每组两版各 5 轮，交替运行并在第二组对调首轮顺序。保留全部样本，合并计算分位数和峰值，按版本写入 src/points.json。构建时会核对每端的样本数、分位数、峰值、输入数据、输出图像和 SDK 校验值。
+
+Run two batches of five trials per version, alternating the order and reversing the starting version for the second batch. Pool all samples by version in src/points.json and recompute nearest-rank percentiles and maximum memory. The build verifies the samples, summaries and checksums.
+
+The extra timing comparison is reported separately in wasmLoadOnlyMs. Alternate 50 trials per version with the same input and command, instantiate a fresh WASM instance from the compiled module for each trial, and measure just the add command.

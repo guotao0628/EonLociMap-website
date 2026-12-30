@@ -3,6 +3,32 @@ import {createHash} from 'node:crypto'
 import {page,routes,shell,repo} from './src/pages.mjs'
 const metrics=JSON.parse(read('src/metrics.json','utf8'))
 const {version}=metrics
+const data=JSON.parse(read('src/points.json','utf8'))
+const previous=data['0.1.0-alpha.1'], current=data[version]
+if(!previous||!current||current===previous||current.wasmSha256!==metrics.sha256||
+   current.fixtureSha256!==previous.fixtureSha256||metrics.differences!==0)
+ throw Error('Check versions, input data, rendering parity and Web SDK')
+for(const run of [previous,current]){
+ if(run.cpu!==metrics.cpu||run.node!==metrics.node||run.wasm.some(r=>r.frame!==previous.wasm[0].frame))
+  throw Error('Inconsistent runtime or rendered frame')
+ for(const key of ['windows','wasm']){
+  const measurements=run[key], summary=run.summary[key]
+  if(measurements.length!==10||Math.max(...measurements.map(r=>r.peak))!==summary.peakBytes)
+   throw Error('Unexpected run count or memory peak')
+  for(const [op,n] of Object.entries({render:120,hit:300,miss:300,load:1})){
+   const samples=measurements.flatMap(r=>r[op]).sort((a,b)=>a-b)
+   if(samples.length!==n*10||samples.some(v=>!Number.isFinite(v)||v<0)||
+      [0.5,0.95].some((p,i)=>+samples[Math.ceil(samples.length*p)-1].toFixed(6)!==summary[op][i]))
+    throw Error('Invalid timing data for '+key+' '+op)
+  }
+ }
+}
+const loadP95=[previous,current].map(run=>{
+ const samples=run.wasmLoadOnlyMs
+ if(samples.length!==50||samples.some(x=>!Number.isFinite(x)||x<=0))throw Error('Invalid load-only samples')
+ return [...samples].sort((a,b)=>a-b)[47].toFixed(1)
+})
+metrics.points={baseline:previous.summary,candidate:current.summary,loadP95}
 const sdk=process.argv[2]||'./web-sdk'
 const file=name=>read(sdk+'/'+name)
 const wasm=file('eonloci_wasm.wasm')
@@ -26,7 +52,7 @@ for(const [id] of routes)for(const en of [false,true]){
  const output=page(id,en,mark,version,metrics)
  write('docs/'+id+(en?'-en':'')+'.html',output)
 }
-for(const f of ['mark.svg','site.css','metrics.json'])write('docs/'+f,read('src/'+f))
+for(const f of ['mark.svg','site.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
 write('docs/river.geojson',sample)
 write('docs/THIRD_PARTY.txt',file('THIRD_PARTY.txt'))
 write('docs/LICENSE.txt',read('LICENSE'))
