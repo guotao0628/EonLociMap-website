@@ -71,7 +71,7 @@ The sample is embedded for offline use. Browser checks exercise failed imports a
 
 ## 历史对比 · 10,000-point benchmark (alpha.1 → alpha.2)
 
-[复现方法 · Method](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-alpha.2/BENCHMARK.md)
+[复现方法 · Method](https://github.com/guotao0628/EonLociMap/blob/680aa1dcbbc82195ef968a084427c956ac236b40/BENCHMARK.md)
 
 按相同方法做两组测试，每组两版各 5 轮，交替运行并在第二组对调首轮顺序。保留全部样本，合并计算分位数和峰值，按版本写入 src/points.json。构建时会核对每端的样本数、分位数、峰值、输入数据、输出图像和 SDK 校验值。
 

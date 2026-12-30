@@ -22,6 +22,27 @@ for(const name of names){
  }
 }
 import {createHash} from 'node:crypto'
+const stable=/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
+const versions=readdirSync('docs/downloads')
+assert(versions.includes('v'+data.version))
+for(const tag of versions){
+ assert(stable.test(tag),'Unexpected download directory '+tag)
+ const dir='docs/downloads/'+tag+'/'
+ const files=['web-sdk','windows-x64'].map(s=>'EonLociMap-'+tag+'-'+s+'.zip')
+ assert.deepEqual(readdirSync(dir).sort(),[...files,'SHA256SUMS.txt'].sort(),tag)
+ const sums=read(dir+'SHA256SUMS.txt','utf8').trim().split(/\r?\n/)
+ assert.deepEqual(sums.map(line=>line.split(/\s+/)[1]).sort(),files.sort(),tag)
+ for(const file of files){
+  const digest=createHash('sha256').update(read(dir+file)).digest('hex')
+  assert(sums.some(line=>line.split(/\s+/)[0]===digest&&line.split(/\s+/)[1]===file),file)
+ }
+}
+for(const page of [...names,'en/index.html','offline.html']){
+ const html=read('docs/'+page,'utf8')
+ for(const [,tag] of html.matchAll(/href="(?:https:\/\/github\.com\/guotao0628\/EonLociMap\/releases\/(?:tag|download)|(?:\.\.\/)?downloads)\/([^/"?#]+)/g)){
+  assert(versions.includes(tag),page+' → '+tag)
+ }
+}
 const root='docs/downloads/v'+data.version+'/'
 const entries=read(root+'SHA256SUMS.txt','utf8').trim().split(/\r?\n/)
 const expected=new Set(['web-sdk','windows-x64'].map(s=>'EonLociMap-v'+data.version+'-'+s+'.zip'))
@@ -54,6 +75,8 @@ assert(index.includes("id=\"six\""))
 assert(index.includes("id=\"xyzLoad\""))
 for(const x of [0,1])for(const y of [0,1])assert(existsSync('docs/tiles/1/'+x+'/'+y+'.png'))
 for(const lang of ['','-en']){
+ const roadmap=read('docs/roadmap'+lang+'.html','utf8')
+ for(const tag of versions)assert(roadmap.includes('/releases/tag/'+tag+'"'),tag)
  const bench=read('docs/bench'+lang+'.html','utf8')
  assert(bench.includes('v'+data.version+'/web/tiles.mjs'))
  assert(bench.includes('v'+data.version+'/web/lifecycle.ts'))
@@ -62,13 +85,9 @@ for(const lang of ['','-en']){
  const api=read('docs/api'+lang+'.html','utf8')
  for(const method of ['addMaps','mapsInfo','resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
  assert(bench.includes('v0.1.2 → v'+data.version) && bench.includes('0.0963 ms') && bench.includes('2.2915 ms') && bench.includes('16.2468 ms'))
- assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.2"'))
  assert(bench.includes('beta.2 → v0.1.0') && bench.includes('3.9551 ms') && bench.includes('256 KiB'))
- assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-beta.2'))
  assert(bench.includes('beta.1 → beta.2') && bench.includes('33.3') && bench.includes('45.6') && bench.includes('220 KiB'))
- assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-beta.1'))
  assert(bench.includes('alpha.6 → beta.1') && bench.includes('25.4') && bench.includes('62.8'))
- assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-alpha.6'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].endsWith('/en/')?'en/index.html':new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)

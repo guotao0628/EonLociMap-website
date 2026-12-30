@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const {sites}=JSON.parse(readFileSync('src/family/sites.json'))
 const get=async url=>{
@@ -7,7 +7,20 @@ const get=async url=>{
  return r.text()
 }
 const version=JSON.parse(readFileSync('src/metrics.json')).version
-const release=JSON.parse(await get('https://api.github.com/repos/guotao0628/EonLociMap/releases?per_page=10')).find(r=>!r.draft)
+const repo='https://api.github.com/repos/guotao0628/EonLociMap'
+const release=JSON.parse(await get(repo+'/releases/latest'))
+const mirrors=readdirSync('docs/downloads')
+const published=[]
+for(let page=1;;page++){
+ const batch=JSON.parse(await get(repo+'/releases?per_page=100&page='+page))
+ for(const item of batch){
+  assert(!item.draft&&!item.prerelease&&/^v\d+\.\d+\.\d+$/.test(item.tag_name),item.tag_name)
+  assert.deepEqual(item.assets.map(a=>a.name).sort(),readdirSync('docs/downloads/'+item.tag_name).sort())
+  published.push(item.tag_name)
+ }
+ if(batch.length<100)break
+}
+assert.deepEqual(published.sort(),mirrors.sort())
 assert.equal(release.tag_name,'v'+version)
 assert.equal(JSON.parse(await get(sites.map.zh+'metrics.json')).version,version)
 for(const lang of ['zh','en'])for(const [key,site] of Object.entries(sites)){

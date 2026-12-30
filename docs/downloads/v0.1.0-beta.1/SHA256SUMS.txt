@@ -1,2 +1,0 @@
-0038351296d363f8af918146f4f2a3f492a15bc75c7d465e2142e3f3358feb3b  EonLociMap-v0.1.0-beta.1-windows-x64.zip
-f7c52fb813d81bdb0024a407586a3fc4291212708a325b4c3b9e36183eddee1d  EonLociMap-v0.1.0-beta.1-web-sdk.zip
