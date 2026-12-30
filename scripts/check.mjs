@@ -1,6 +1,7 @@
+import './ts-guard.mjs'
 import {readFileSync as read,existsSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const names=readdirSync('docs').filter(n=>n.endsWith('.html'))
+const names=readdirSync('docs').filter(n=>n.endsWith('.html')&&!['offline.html','404.html'].includes(n))
 const external=new Set()
 const data=JSON.parse(read('docs/metrics.json'))
 let total=0
@@ -24,7 +25,11 @@ import {createHash} from 'node:crypto'
 const root='docs/downloads/v'+data.version+'/'
 const entries=read(root+'SHA256SUMS.txt','utf8').trim().split(/\r?\n/)
 const expected=new Set(['web-sdk','windows-x64'].map(s=>'EonLociMap-v'+data.version+'-'+s+'.zip'))
-const index=read('docs/index.html','utf8')
+const index=read('docs/offline.html','utf8')
+const english=read('docs/en/index.html','utf8')
+assert(english.includes('<html lang="en"')&&english.includes('2D Beta')&&english.includes('href="../"'))
+assert(read('docs/map-runtime.js','utf8').includes("atob('"+offlineWasm()+"')"))
+function offlineWasm(){return index.match(/atob\('([A-Za-z0-9+/=]+)'/)[1]}
 const maps=read('docs/maps.geojson')
 assert(index.includes("atob('"+maps.toString('base64')+"')") && index.includes('id="mapsLoad"'))
 const page=JSON.parse(maps)
@@ -60,8 +65,8 @@ for(const lang of ['','-en']){
  assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-alpha.6'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
-const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)
-assert.deepEqual(urls.sort(),[...names,'index.html?lang=en'].sort())
+const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].endsWith('/en/')?'en/index.html':new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)
+assert.deepEqual(urls.sort(),[...names,'en/index.html'].sort())
 assert.equal(names.length,17)
 console.log(names.length,'pages',total,'local links',external.size,'external links')
 if(process.argv.includes('--links'))console.log([...external].join('\n'))

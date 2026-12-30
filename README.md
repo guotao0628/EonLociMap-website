@@ -2,7 +2,7 @@
 
 # EonLociMap website · 官网
 
-[中文](https://guotao0628.github.io/EonLociMap-website/) · [English](https://guotao0628.github.io/EonLociMap-website/?lang=en) · [Engine](https://github.com/guotao0628/EonLociMap) · [Apache-2.0](LICENSE)
+[中文](https://guotao0628.github.io/EonLociMap-website/) · [English](https://guotao0628.github.io/EonLociMap-website/en/) · [Engine](https://github.com/guotao0628/EonLociMap) · [Apache-2.0](LICENSE)
 
 EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前仅提供 Windows 与 Web 二维预览。见[开发规划](docs/roadmap.html)。
 
@@ -51,7 +51,7 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 
 ## 产品导航 · Product navigation
 
-官网 v0.1.1 独立于地图 SDK 的版本。页头四格按钮可切换产品，按 Esc 关闭。中英文入口保留各站的语言路径。官网维护者为郭涛（guotao3s@163.com）。
+官网 v0.2.0 独立于地图 SDK 的版本。页头四格按钮可切换产品，按 Esc 关闭。中英文入口保留各站的语言路径。官网维护者为郭涛（guotao3s@163.com）。
 
 [GeoAgentNEXT](https://guotao0628.github.io/GeoAgentNEXT/) · [EonLociDB](https://guotao0628.github.io/EonLociDB-website/) · [GeoAgentBuddy](https://guotao0628.github.io/GeoAgent-Studio/)
 
@@ -78,3 +78,5 @@ The sample is embedded for offline use. Browser checks exercise failed imports a
 Run two batches of five trials per version, alternating the order and reversing the starting version for the second batch. Pool all samples by version in src/points.json and recompute nearest-rank percentiles and maximum memory. The build verifies the samples, summaries and checksums.
 
 The extra timing comparison is reported separately in wasmLoadOnlyMs. Alternate 50 trials per version with the same input and command, instantiate a fresh WASM instance from the compiled module for each trial, and measure just the add command.
+
+构建英文静态首页需 Playwright 和 Edge。可用 BROWSER_CHANNEL 指定浏览器。在线版按视口加载地图。下载 offline.html 可离线运行内嵌示例，外部图块需另存。

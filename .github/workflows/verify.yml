@@ -1,0 +1,24 @@
+name: Verify published websites
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/ts-guard.mjs
+      - run: node scripts/check.mjs
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/published.mjs

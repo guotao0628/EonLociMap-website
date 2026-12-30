@@ -46,7 +46,7 @@ const dateline=file('dateline.geojson')
 const observations=file('maps.geojson')
 const {header,footer}=shell('',false,mark)
 const adapter=file('map.js').toString().replaceAll('\r\n','\n').replace('export async','async')
-const clients=['host','home','navigation','filter']
+const clients=['host','home','navigation','filter','loader']
 function compileHost(){
  const dir=mkdtempSync(join(tmpdir(),'eonloci-site-'))
  try{
@@ -69,7 +69,7 @@ function compileHost(){
   rmdirSync(dir)
  }
 }
-const {host,home,navigation,filter}=compileHost()
+const {host,home,navigation,filter,loader}=compileHost()
 const shared=html=>html.replace('NAVIGATION_SCRIPT',()=>navigation).replace('FILTER_SCRIPT',()=>filter)
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('SITE_ALTERNATES',alternates(''))
@@ -83,7 +83,41 @@ const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('FIXTURE',sample.toString('base64')).replace('BINARY',wasm.toString('base64'))
 if(!html.includes('async function createMap')||!html.includes('v'+version))throw Error('Invalid web preview')
 mkdirSync('docs',{recursive:true})
-write('docs/index.html',shared(html))
+import {createRequire} from 'node:module'
+const {chromium}=createRequire(import.meta.url)('playwright')
+const share=(text,id,en)=>{
+ const file=id+(en?'-en':'')+'.jpg'
+ write('docs/share/'+file,read('src/share/'+file))
+ return text.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]+/g,(_,a)=>a+base+'share/'+file)
+ .replace('</head>','<meta property="og:image:alt" content="'+text.match(/<title>(.*?)<\/title>/)[1]+'"></head>')
+}
+mkdirSync('docs/share',{recursive:true})
+mkdirSync('docs/en',{recursive:true})
+write('docs/404.html',read('src/404.html'))
+const bundled=shared(html)
+write('docs/offline.html',bundled.replace('</head>','<meta name="robots" content="noindex"></head>'))
+const at=bundled.lastIndexOf('<script>'), end=bundled.lastIndexOf('</script>')
+const script=bundled.slice(at+8,end)
+const start=script.indexOf('function $(selector)'),cut=script.indexOf('function districtZoom()')
+if(start<0||cut<start)throw Error('Home script split failed')
+const runtime=script.slice(0,start)+'\n'+script.slice(cut)
+const homeShell=script.slice(start,cut)
+write('docs/map-runtime.js',runtime.trimEnd()+'\n')
+const source=bundled.slice(0,at).replace('<a href="#maps"','<a class="btn" href="offline.html" download data-en="Save offline demo">保存离线示例</a><a href="#maps"')+bundled.slice(end+9)
+const attach=doc=>doc.replace('</body>',()=>'<script>'+homeShell+'\n'+loader+'</script></body>')
+write('docs/index.html',attach(share(source,'index',false)))
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'})
+try{
+ const p=await browser.newPage()
+ await p.setContent(source)
+ const injected=await p.addScriptTag({content:homeShell+'\nlanguage(true)'})
+ await injected.evaluate(el=>el.remove())
+ await p.evaluate(()=>{
+  document.head.insertAdjacentHTML('afterbegin','<base href="../">')
+  for(const a of document.querySelectorAll('a[href^="#"]'))a.setAttribute('href','en/'+a.getAttribute('href'))
+ })
+ write('docs/en/index.html',attach(share(await p.content(),'index',true)))
+}finally{await browser.close()}
 for(const x of [0,1]){
  mkdirSync('docs/tiles/1/'+x,{recursive:true})
  for(const y of [0,1]){
@@ -95,7 +129,7 @@ for(const x of [0,1]){
 }
 for(const [id] of routes)for(const en of [false,true]){
  const output=shared(page(id,en,mark,version,metrics))
- write('docs/'+id+(en?'-en':'')+'.html',output)
+ write('docs/'+id+(en?'-en':'')+'.html',share(output,id,en))
 }
 for(const f of ['mark.svg','site.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
 write('docs/river.geojson',sample)
@@ -108,8 +142,8 @@ write('NOTICE',notice)
 write('docs/NOTICE.txt',notice)
 
 const today=new Date().toISOString().slice(0,10)
-const urls=[{loc:base,priority:'1.0'},{loc:base+'?lang=en',priority:'1.0'},...routes.flatMap(([id])=>[{loc:base+id+'.html',priority:'0.8'},{loc:base+id+'-en.html',priority:'0.8'}])]
+const urls=[{loc:base,priority:'1.0'},{loc:base+'en/',priority:'1.0'},...routes.flatMap(([id])=>[{loc:base+id+'.html',priority:'0.8'},{loc:base+id+'-en.html',priority:'0.8'}])]
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+u.loc+'</loc><lastmod>'+today+'</lastmod><priority>'+u.priority+'</priority></url>').join('\n')+'\n</urlset>\n'
 write('docs/sitemap.xml',sitemap)
 write('docs/robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n')
-console.log('Built',routes.length*2+1,'pages; Web SDK',version)
+console.log('Built',routes.length*2+2,'pages; Web SDK',version)

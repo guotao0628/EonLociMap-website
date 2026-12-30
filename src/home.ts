@@ -7,7 +7,7 @@ function $<T extends HTMLElement=HTMLElement>(selector:string){
 }
 const input=(selector:string)=>$<HTMLInputElement>(selector)
 const nodes=[...document.querySelectorAll<HTMLElement>('[data-en]')]
-nodes.forEach(n=>n.dataset.zh=n.innerHTML)
+nodes.forEach(n=>n.dataset.zh??=n.innerHTML)
 let localName='', activeLayer='', loadSerial=0, selected:Picked=null, error=''
 function inspect(hit:Picked){
  selected=hit
@@ -27,7 +27,7 @@ function language(en:boolean){
  $<HTMLMetaElement>('meta[property="og:url"]').content=canonical
  $<HTMLMetaElement>('meta[property="og:locale"]').content=en?'en_US':'zh_CN'
  $<HTMLMetaElement>('meta[property="og:locale:alternate"]').content=en?'zh_CN':'en_US'
- const description=en?'Preview 2D GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.':zhDescription
+ const description=en?'2D Beta · Explore GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.':zhDescription
  for(const tag of document.querySelectorAll<HTMLMetaElement>('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=document.title
  for(const tag of document.querySelectorAll<HTMLMetaElement>('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=description
  const ld=$('script[type="application/ld+json"]')
@@ -37,11 +37,15 @@ function language(en:boolean){
  inspect(selected)
  $('#lang').textContent=en?'中文':'EN'
  document.querySelectorAll<HTMLAnchorElement>('[data-page]').forEach(a=>a.href=a.dataset.page+(en?'-en':'')+'.html')
- document.querySelectorAll<HTMLAnchorElement>('.end .primary,.mobile-download').forEach(a=>a.href='#download')
- $<HTMLAnchorElement>('.brand').href='#content'
+ document.querySelectorAll<HTMLAnchorElement>('.end .primary,.mobile-download').forEach(a=>a.href=location.href.split('#')[0]+'#download')
+ $<HTMLAnchorElement>('.brand').href=location.href.split('#')[0]+'#content'
 }
-language(new URLSearchParams(location.search).get('lang')==='en')
+language((new URLSearchParams(location.search).get('lang')??document.documentElement.lang)==='en')
 $('#lang').onclick=()=>{
+ if(document.querySelector('base')){
+  const dest=new URL('../index.html',location.href)
+  dest.search=location.search;dest.searchParams.delete('lang');dest.hash=location.hash;location.assign(dest.href);return
+ }
  language(document.documentElement.lang!=='en')
  const url=new URL(location.href)
  if(document.documentElement.lang==='en')url.searchParams.set('lang','en')

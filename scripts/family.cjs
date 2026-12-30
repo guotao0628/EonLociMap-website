@@ -12,10 +12,10 @@ async function run(){
   page.setDefaultTimeout(7000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  const files=readdirSync('docs').filter(f=>f.endsWith('.html')).concat('index.html?lang=en')
+  const files=readdirSync('docs').filter(f=>f.endsWith('.html')&&!['404.html','offline.html'].includes(f)).concat('index.html?lang=en','en/index.html')
   for(const file of files){
-   const en=/(-en\.html|lang=en)/.test(file),lang=en?'en':'zh'
-   const canonical=file.startsWith('index')?sites.map[lang]:sites.map.zh+file
+   const en=file.startsWith('en/')||/(-en\.html|lang=en)/.test(file),lang=en?'en':'zh'
+   const canonical=file.includes('index.html')?sites.map[lang]:sites.map.zh+file
    const res=await page.goto(new URL(file,base).href,{timeout:30000})
    if(res)assert.equal(res.status(),200)
    const attr=(s,k)=>page.locator(s).getAttribute(k)

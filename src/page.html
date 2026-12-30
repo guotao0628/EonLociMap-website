@@ -1,20 +1,20 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EonLociMap · 二三维一体化前端底层库</title>
-<meta name="description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维预览，三维与移动 SDK 正在规划。">
+<meta name="description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维测试版，三维与移动 SDK 正在规划。">
 SITE_ALTERNATES
 <link rel="canonical" href="https://guotao0628.github.io/EonLociMap-website/">
 <link rel="icon" href="data:image/svg+xml;base64,MARK">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EonLociMap">
 <meta property="og:title" content="EonLociMap · 二三维一体化前端底层库">
-<meta property="og:description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维预览，三维与移动 SDK 正在规划。">
+<meta property="og:description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维测试版，三维与移动 SDK 正在规划。">
 <meta property="og:url" content="https://guotao0628.github.io/EonLociMap-website/">
 <meta property="og:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="EonLociMap · 二三维一体化前端底层库">
-<meta name="twitter:description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维预览，三维与移动 SDK 正在规划。">
+<meta name="twitter:description" content="面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前提供 Windows 和 Web 二维测试版，三维与移动 SDK 正在规划。">
 <meta name="twitter:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EonLociMap","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, WebAssembly","description":"二三维一体化前端底层库。当前预览支持 Windows 和 Web 二维地图，三维与移动 SDK 为规划能力。","url":"https://guotao0628.github.io/EonLociMap-website/","downloadUrl":"https://github.com/guotao0628/EonLociMap/releases/tag/vENGINE_VERSION","softwareVersion":"ENGINE_VERSION","license":"https://www.apache.org/licenses/LICENSE-2.0","author":{"@type":"Organization","name":"EonLociMap contributors"}}</script>
 <style>
@@ -46,7 +46,7 @@ SITE_CSS
 SITE_HEADER
 <main id="content"><section class="hero"><div><div class="tag" data-en="vENGINE_VERSION  /  2D BETA">vENGINE_VERSION　/　二维测试版</div>
 <h1 data-en="Unified 2D and 3D<br><em>Mapping Library</em>">二三维一体化<br><em>前端底层库</em></h1>
-<p data-en="Preview 2D GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.">EonLociMap 面向桌面、Web 和移动应用。当前可在 Windows 和浏览器中查看二维 GeoJSON 地图。三维地球和原生移动 SDK 尚在规划中。</p>
+<p data-en="2D Beta · Explore GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.">EonLociMap 面向桌面、Web 和移动应用。当前可在 Windows 和浏览器中查看二维 GeoJSON 地图。三维地球和原生移动 SDK 尚在规划中。</p>
 <div class="actions"><button id="choose" class="btn primary" data-en="Open GeoJSON">打开 GeoJSON</button><a class="btn" href="guide.html" data-page="guide" data-en="Get started →">快速开始 →</a><a class="btn" data-page="roadmap" href="roadmap.html" data-en="3D roadmap">三维规划</a></div>
 <a class="sample" download="river.geojson" href="data:application/geo+json;base64,FIXTURE" data-en="Download the sample · river.geojson ↓">下载示例数据 · river.geojson ↓</a><small>RUST　/　WEBASSEMBLY　/　APACHE-2.0</small></div>
 <div class="map" id="map"><div class="bar"><strong>GeoJSON</strong><label><input checked id="park" type="checkbox"><span data-en="Park">公园</span></label><label><input checked id="route" type="checkbox"><span data-en="Trail">步道</span></label><label><input checked id="stops" type="checkbox"><span data-en="Stops">站点</span></label><label hidden id="fileMode"><input checked id="local" type="checkbox"><span data-en="Local layer">本地图层</span></label></div>
@@ -65,7 +65,7 @@ SITE_HEADER
 <p class="fallback"><span data-en="GitHub mirrors">GitHub 备用下载</span>　
 <a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows</a><a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK</a><a href="REPO/releases/download/vENGINE_VERSION/SHA256SUMS.txt">SHA-256</a></p></div>
 </section>
-<section class="block" id="features"><small>01　/　ENGINE</small><h2 data-en="Inside the preview">预览版能做什么</h2>
+<section class="block" id="features"><small>01　/　ENGINE</small><h2 data-en="Inside the Beta">测试版能做什么</h2>
 <div class="grid"><article><small>01.1　/　VIEW</small><h3 data-en="Inspect overlapping features">查看重叠要素</h3><p data-en="Click the middle station, Lookout bridge. Bring the trail to the front and click the same spot to inspect the line instead.">点击中间的 3 号站“观景桥”，再把步道置于顶层。点击同一位置，即可查看步道的属性。</p></article>
 <article><small>01.2　/　XYZ</small><h3 data-en="Reuse visible tiles">复用可见瓦片</h3><p data-en="Windows and Web share a request queue and cache policy. Pan across the same world twice and check the request count.">Windows 与 Web 采用相同的请求调度和缓存策略。试着水平拖动编号地图，观察重复区域的请求次数。</p><a href="#xyz" data-en="Try XYZ tiles →">试用编号瓦片 →</a></article>
 <article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Render points, lines and polygons with holes, including multipart features. Try Cross 180° to see a short route from 179°E to 179°W.">支持 GeoJSON 点、线、带孔多边形及其多部件形式。点击“跨越 180°”，查看从东经 179° 到西经 179° 的短航线。</p></article></div></section>

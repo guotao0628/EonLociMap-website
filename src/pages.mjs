@@ -56,7 +56,7 @@ export function page(id,en,mark,version,metrics){
  let title,intro,body
  if(id==='product'){
  title=t('二三维一体化前端底层库','A unified mapping library for 2D and 3D')
- intro=t('面向桌面、Web 和移动应用。开发者负责业务界面，地图库负责数据、图层、绘制和交互。当前提供 Windows 和 Web 二维预览。','EonLociMap aims to handle data, layers, rendering and interaction for desktop, web and mobile apps. The current preview supports 2D on Windows and the web.')
+ intro=t('面向桌面、Web 和移动应用。开发者负责业务界面，地图库负责数据、图层、绘制和交互。当前提供 Windows 和 Web 二维测试版。','EonLociMap aims to handle data, layers, rendering and interaction for desktop, web and mobile apps. The 2D Beta supports Windows and the web.')
  body=grid(tile('01 / WINDOWS',t('离线查看','Offline inspection'),t('解压便携包，打开内置街区或传入自己的文件。按 1–3 切换图层，在标题栏查看属性。','Unpack the portable app. Open a file or try the district demo. Toggle layers with 1–3 and read attributes in the title bar.'),btn(link('guide')+'#windows','Windows x64')),
  tile('02 / WEB',t('嵌入网页','Embed a map'),t('在页面中载入 WebAssembly，通过 JavaScript 管理图层、设置样式、监听点击。SDK 附带 TypeScript 声明。','Load WebAssembly, manage layers, style features and handle clicks from JavaScript. TypeScript declarations are included.'),btn(link('api'),'Web SDK')),
  tile('03 / DATA',t('数据留在本地','Local data'),t('官网示例和本地文件在浏览器中处理。仅当开发者自行配置 XYZ 服务时，SDK 才会请求外部瓦片。','The demo and your files are processed in the browser. The SDK requests external tiles only if you configure an XYZ service.'),demo('river')))
