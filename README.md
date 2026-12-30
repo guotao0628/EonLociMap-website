@@ -6,17 +6,24 @@
 
 双击 docs/index.html 即可离线运行。页面内嵌 Rust WASM 和地图适配器，模拟街区不对应实际道路。
 
-## Rebuild
+## 构建和检查 · Build and check
 
-Clone the EonLociMap engine at tag `v0.1.0-alpha.1` alongside this repository. Build its WASM target following the engine README, then run from this directory with Node.js 22+:
+从 [v0.1.0-alpha.1](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.1) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本，在本仓库根目录执行下列命令。参数指向包含 map.js、eonloci_wasm.wasm 和 river.geojson 的解压目录。
+
+Extract the verified Web SDK from the linked preview. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and the sample GeoJSON.
 
 ```sh
-node build.mjs ../EonLociMap
+node build.mjs ./web-sdk
+node scripts/check.mjs
+node scripts/browser.cjs
 ```
 
-本地目录为 map 时执行 `node build.mjs ../map`。源码位于 src，提交 docs 生成物后由 GitHub Pages 从 main /docs 发布。无需 npm 依赖。
+构建和静态检查只使用 Node.js 内置模块。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。首页支持离线使用，子页面和示例数据需保留目录结构。
 
-Check desktop and mobile layouts, both languages, wheel zoom, drag, reset and route visibility before publishing. Do not publish keys, private datasets or internal paths.
+The build checks the WASM hash against src/metrics.json. For a new release, extract the matching Windows and Web packages on Windows x64, run the benchmark below, update versioned copy and rebuild. Browser tests require Playwright and Edge. Pages serves the committed docs directory.
 
-[引擎预发布 v0.1.0-alpha.1](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.1) · 浏览器支持打开本地 WGS84 GeoJSON（8 MiB 以内），点击查看属性、切换图层、修改线色与恢复示例。文件不会上传。
-点击“跨越 180°”可检查跨日期变更线的缩放范围，以及两个端点构成的 MultiPoint 要素。
+```sh
+node scripts/bench.mjs ./web-sdk ./windows-x64
+```
+
+[示例中心](https://guotao0628.github.io/EonLociMap-website/examples.html) · [API](https://guotao0628.github.io/EonLociMap-website/api.html) · [性能报告](https://guotao0628.github.io/EonLociMap-website/bench.html)

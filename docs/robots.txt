@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://guotao0628.github.io/EonLociMap-website/sitemap.xml

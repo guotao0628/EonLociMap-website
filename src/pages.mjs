@@ -1,0 +1,179 @@
+import {readFileSync as read} from 'node:fs'
+export const routes=[
+ ['product','产品','Product'],['scenarios','应用场景','Use cases'],['examples','示例','Examples'],['guide','快速开始','Start'],['api','API','API'],['bench','性能','Benchmarks'],['community','社区','Community'],['roadmap','版本','Releases']]
+export const repo='https://github.com/guotao0628/EonLociMap'
+export const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+export function shell(id,en,mark){
+ const t=(zh,eng)=>en?eng:zh
+ const home='index.html'+(en?'?lang=en':'')
+ const link=(key)=>key+(en?'-en':'')+'.html'
+ const header=`<a class="skip" href="#content">${t('跳至正文','Skip to content')}</a><header><a class="brand" href="${home}"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,${mark}">EonLociMap</a>
+ <nav class="menu" id="menu">${routes.map(([key,z,e])=>`<a href="${link(key)}" data-page="${key}" data-en="${e}" ${id===key?'aria-current="page"':''}>${t(z,e)}</a>`).join('')}</nav>
+ <div class="end"><a class="primary" href="${home}#download" data-en="Download">${t('下载','Download')}</a>
+ ${id?'<a id="lang" href="'+id+(en?'':'-en')+'.html">'+t('EN','中文')+'</a>':'<button id="lang">EN</button>'}
+ <button id="theme" aria-label="切换主题 / Toggle theme">◐</button>
+ <button id="toggle" aria-label="导航 / Menu" aria-expanded="false" aria-controls="menu">☰</button></div></header>`
+ const footer=`<aside class="related"><strong data-en="Explore the projects">${t('相关项目','Explore the projects')}</strong><a href="https://guotao0628.github.io/EonLociDB-website/" data-en="EonLociDB · Spatiotemporal database ↗">${t('EonLociDB · 时空数据库','EonLociDB · Spatiotemporal database')} ↗</a><a href="https://guotao0628.github.io/GeoAgent-Studio/" data-en="GeoAgentBuddy · Geospatial agents ↗">${t('GeoAgentBuddy · 地理智能体','GeoAgentBuddy · Geospatial agents')} ↗</a></aside>
+ <footer><span>© 2026 EonLociMap contributors</span><a href="${repo}">GitHub ↗</a><a href="${repo}-website" data-en="Website source">${t('官网源码','Website source')}</a><a href="LICENSE.txt">Apache-2.0</a><a href="THIRD_PARTY.txt" data-en="Third-party notices">${t('第三方声明','Third-party notices')}</a></footer>
+ <script>(()=>{const b=document.getElementById('toggle'),n=document.getElementById('menu'),th=document.getElementById('theme');function toggle(v){n.classList.toggle('open',v);b.setAttribute('aria-expanded',v)}b.onclick=()=>toggle(!n.classList.contains('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);b.focus()}});document.addEventListener('click',e=>{if(!b.contains(e.target))toggle(false)});const root=document.documentElement;let stored;try{stored=localStorage.getItem('eonloci-theme')}catch{};if(stored==='dark'||stored==='light')root.dataset.theme=stored;th.onclick=()=>{const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('eonloci-theme',root.dataset.theme)}catch{}}})()</script>`
+ return {header,footer,home,link,t}
+}
+const methods=[
+ ['createMap(canvas, bytes, options?)','传入 canvas 和 WASM 字节，异步返回独立地图实例。画布需要明确宽高。','Pass a canvas and WASM bytes. Resolves to an isolated map instance. Give the canvas explicit dimensions.'],
+ ['reset()','恢复初始中心与缩放，保留图层。','Restore the initial camera without removing layers.'],
+ ['zoom(delta, x?, y?)','按增量缩放至 1–19。锚点相对画布中心，默认 (0,0)。','Zoom by a delta within 1–19. Anchor offsets are relative to the center, default (0,0).'],
+ ['setRoute(visible)','同时切换示例步道与站点。','Toggle the route and stops demo layers together.'],
+ ['addGeoJSON(name, data, style?)','传入对象或 JSON 字符串，新增顶层。名称不可为空或重复。','Add an object or JSON string as the top layer. Names must be unique and nonempty.'],
+ ['listLayers()','按从底到顶的顺序返回 name、visible 和 count。','Return name, visible and feature count (count) from bottom to top.'],
+ ['setVisible(name, visible)','显示或隐藏图层。隐藏后不参与拾取。','Show or hide a layer. Hidden features cannot be picked.'],
+ ['setStyle(name, style)','更新指定的颜色、线宽或点半径。','Patch the specified colors, line width or point radius.'],
+ ['moveLayer(name, index)','改变图层顺序，索引 0 为底层，最大值为图层数减一。','Reorder a layer from index 0 at the bottom to layer count minus one.'],
+ ['removeLayer(name)','移除指定图层。','Remove a named layer.'],
+ ['fitLayer(name)','调整视图以覆盖图层。空图层或零尺寸视口会报错。','Frame a layer. Empty layers or zero-size viewports throw.'],
+ ['setBlank(value)','切换纯色背景，保留矢量图层。','Switch to a plain background while keeping vector layers.'],
+ ['pick(x, y)','以画布左上角为原点，传入 CSS 像素。返回最上方命中要素或 null。','Use CSS pixels from the canvas top left. Returns the topmost hit or null.'],
+ ['destroy()','释放监听器、缓存与待绘制任务。组件卸载时调用。','Release listeners, cached tiles and pending draws on unmount.']
+]
+export function page(id,en,mark,version,metrics){
+ const {t,header,footer,home,link}=shell(id,en,mark)
+ const source=repo+'/blob/v'+version
+ const btn=(href,text)=>'<a class="btn" href="'+href+'">'+text+' →</a>'
+ const tile=(k,h,p,a='')=>'<article class="tile"><small>'+k+'</small><h3>'+h+'</h3><p>'+p+'</p>'+a+'</article>'
+ const grid=(...cards)=>'<div class="tiles">'+cards.join('')+'</div>'
+ const section=(h,p,more='')=>'<section><h2>'+h+'</h2><p>'+p+'</p>'+more+'</section>'
+ const pre=s=>'<pre tabindex="0"><code>'+esc(s)+'</code></pre>'
+ const note=s=>'<p class="note">'+s+'</p>'
+ const demo=(key)=>btn(home+(en?'&':'?')+'demo='+key+'#map',t('打开示例','Run example'))
+ const lang=en?'en':'zh-CN'
+ let title,intro,body
+ if(id==='product'){
+ title=t('同一份地理数据，两种使用方式','One dataset, two ways to explore')
+ intro=t('EonLociMap 是开源二维地图引擎。用浏览器快速查看 GeoJSON，或在 Windows 离线环境中逐个检查要素。','EonLociMap is an open-source 2D map engine. Explore GeoJSON in a browser or inspect individual features offline on Windows.')
+ body=grid(tile('01 / WINDOWS',t('离线查看','Offline inspection'),t('解压便携包，打开内置街区或传入自己的文件。按 1–3 切换图层，在标题栏查看属性。','Unpack the portable app. Open a file or try the district demo. Toggle layers with 1–3 and read attributes in the title bar.'),btn(link('guide')+'#windows','Windows x64')),
+ tile('02 / WEB',t('嵌入网页','Embed a map'),t('在页面中载入 WebAssembly，通过 JavaScript 管理图层、设置样式、监听点击。SDK 附带 TypeScript 声明。','Load WebAssembly, manage layers, style features and handle clicks from JavaScript. TypeScript declarations are included.'),btn(link('api'),'Web SDK')),
+ tile('03 / DATA',t('数据留在本地','Local data'),t('官网示例和本地文件在浏览器中处理。仅当开发者自行配置 XYZ 服务时，SDK 才会请求外部瓦片。','The demo and your files are processed in the browser. The SDK requests external tiles only if you configure an XYZ service.'),demo('river')))
+ +section(t('适用边界','Scope'),t('当前采用 CPU 绘制和 Web 墨卡托视图，面向小型 WGS84 数据。支持点、线、带孔面和多部件几何。暂不支持空几何、GeometryCollection、三维场景或数据编辑。','CPU rendering and Web Mercator views target small WGS84 datasets. Points, lines, polygons with holes and multipart geometries are supported. Null geometries, GeometryCollection, 3D and editing are unavailable.'),btn(link('bench'),t('查看实测数据','See measurements')))
+ +section(t('三维与跨端规划','3D and cross-platform roadmap'),t('后续版本计划在保持二维轻量路径的同时，引入地形、城市模型和矢量拉伸。目标平台包括桌面端、Web 端和移动端。以下均为规划，不代表当前可用能力。','Future releases plan to add terrain, city models and extruded vectors while keeping the lightweight 2D path. The target platforms are desktop, web and mobile. These are plans, not current capabilities.'),
+ grid(tile('DESKTOP',t('桌面三维','Desktop 3D'),t('Windows 优先引入 wgpu 后端，复用现有 Rust 核心，支持地形和 3D Tiles 模型。','Windows first with a wgpu backend, reusing the Rust core for terrain and 3D Tiles.')),
+ tile('WEB',t('Web 三维','Web 3D'),t('WebGPU 优先、WebGL2 回退，沿用 WASM 与 TypeScript 接口，无 GPU 时回退二维。','WebGPU first with WebGL2 fallback, keeping the WASM and TypeScript API and 2D fallback.')),
+ tile('MOBILE',t('移动三维','Mobile 3D'),t('iOS Metal 与 Android Vulkan 绑定，触控交互与性能分级，共享同一套渲染核心。','iOS Metal and Android Vulkan bindings with touch input and performance tiers on the same core.')))
+ +note(t('三维规划详情见版本页。当前下载包仍为二维预览，不包含地形或模型渲染。','See the releases page for 3D planning. Current downloads remain 2D previews without terrain or model rendering.')))
+ }
+ if(id==='scenarios'){
+ title=t('从一个地图问题开始','Start with a map question')
+ intro=t('以下练习使用合成数据。每个练习都给出操作和预期结果，方便教学、数据核对和应用原型验证。','Each exercise uses synthetic data and includes a verifiable result for teaching, inspection or prototyping.')
+ body=section(t('01　巡查站点与步道重叠时，点中了谁？','01　Which feature did you select?'),t('点击 3 号站，再将步道置顶并点击原位置。结果从观景桥变成滨河步道。关闭步道和站点，原位置仍能选中公园。','Click station 3, then bring the trail to the front and click again. Lookout bridge changes to River trail. Hide the trail and stops to inspect the park.'),demo('river'))
+ +section(t('02　公园中的水域是否属于地块？','02　Is the pond inside the parcel?'),t('打开带孔面示例。点击绿地可查看地块属性，点击中心留白不会选中外层多边形。可据此检查导出的内环。','Open the polygon example. Click the green area to read the parcel attributes. Clicking the central opening should miss the polygon. Use this check for exported inner rings.'),demo('hole'))
+ +section(t('03　跨越 180° 的航线为什么很短？','03　Why is the route across 180° short?'),t('从东经 179° 到西经 179° 只跨两个经度。自动定位后，视图中心应在日期变更线附近，两个端点均可见。','The two ports at 179° E and 179° W are only two degrees apart in longitude. Fitting centers the view near the antimeridian with both ports visible.'),demo('cross'))
+ +section(t('04　规划中的三维场景','04　Planned 3D scenarios'),t('这些场景展示了未来在桌面、Web 和移动端的使用方向。当前版本只提供二维地图。','These proposed uses cover desktop, web and mobile. The current version provides 2D maps only.'),
+ grid(tile('URBAN',t('城市白模与地形','Urban terrain'),t('加载 3D Tiles 建筑模型和 Terrain-RGB 高程，用于规划汇报、视线分析和应急推演。','Load 3D Tiles buildings and Terrain-RGB elevation for planning reviews, visibility analysis and emergency drills.')),
+ tile('FIELD',t('移动外业','Mobile fieldwork'),t('在 iOS/Android 设备上查看离线地形和矢量拉伸，现场核对点位与属性。','Inspect offline terrain and extruded vectors on iOS/Android, verifying locations and attributes in the field.')),
+ tile('EMBED',t('网页三维嵌入','Embedded 3D web'),t('在浏览器中通过 WebGPU 展示城市或地形，低性能设备自动回退到二维地图。','Show cities or terrain via WebGPU in the browser, with automatic 2D fallback on low-end devices.'))))
+ }
+ if(id==='examples'){
+ title=t('在线示例','Interactive examples')
+ intro=t('选择一个场景，直接在首页地图运行。所有示例均可离线体验。','Choose a scene to run in the homepage map. All samples work offline.')
+ const art=i=>'<svg viewBox="0 0 300 130" aria-hidden="true"><defs><pattern id="grid'+i+'" width="34" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><rect width="31" height="19" fill="#dedfd0"/></pattern></defs><rect width="300" height="130" fill="#f1eee4"/><rect width="300" height="130" fill="url(#grid'+i+')"/>'+[
+ '<path d="M-5 33 Q90 -4 140 83 T310 54" stroke="#85c9d5" fill="none" stroke-width="30"/><path d="M22 106 L109 62 L150 83 L202 36 L274 24" stroke="#eb653e" stroke-width="5" fill="none"/>'+[[22,106],[109,62],[150,83],[202,36],[274,24]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="#0b4945" stroke="white" stroke-width="3"/>').join(''),
+ '<path d="M39 27L225 12L270 101L61 117Z M116 49L184 42L199 77L132 88Z" fill-rule="evenodd" fill="#6cc5a3" stroke="#0e7156" stroke-width="3"/>',
+ '<rect width="300" height="130" fill="#bfe3ea"/><path d="M150 0V130" stroke="#336775" stroke-dasharray="4 5"/><path d="M28 90Q150 -9 272 90" fill="none" stroke="#d64f2a" stroke-width="5"/><circle cx="28" cy="90" r="7" fill="#113f41"/><circle cx="272" cy="90" r="7" fill="#113f41"/>'
+ ][i]+'</svg>'
+ body=grid(...['river','hole','cross'].map((k,i)=>tile(art(i)+['01 / LAYERS','02 / POLYGON','03 / MULTIPOINT'][i],t(['滨河街区','带孔地块','跨越 180°'][i],['River district','Parcel with a hole','Across 180°'][i]),t(['切换图层，观察点击结果随顺序变化。','检查内环和外环的拾取差异。','查看跨日期变更线的短航线。'][i],['Reorder layers and inspect the overlap.','Compare the inner and outer rings.','Fit a short route across the antimeridian.'][i]),demo(k))))
+ +section(t('试用自己的数据','Try your own data'),t('使用 WGS84 经度、纬度顺序。网页文件和序列化命令各限 8 MiB，接近上限时请先拆分数据。超出安全整数范围的 ID 需存为字符串。','Use WGS84 longitude, latitude. The file and the serialized command each have an 8 MiB limit. Split large files and use strings for IDs outside the safe integer range.'),btn(home+'#map',t('打开地图','Go to map'))+'　<a href="river.geojson" download>river.geojson ↓</a>')
+ }
+
+ if(id==='guide'){
+ title=t('从下载到第一次点选','From download to your first click')
+ intro=t('选用 Windows 便携程序或 Web SDK。两者都附带相同的 river.geojson，包含公园、步道和五个站点。','Choose the portable Windows app or the Web SDK. Both include river.geojson with a park, a trail and five stops.')
+ body=btn(home+'#download',t('选择下载包','Choose a package'))+
+ section(t('01　核对文件','01　Verify the archive'),t('下载对应压缩包和 SHA256SUMS.txt。在下载目录运行下方 PowerShell 命令，与清单中的同名文件逐项比较。如果不一致，请停止使用该文件。','Download the ZIP and SHA256SUMS.txt. Run these PowerShell commands in the download directory. Compare the hash against the matching filename. Discard mismatched files.'),pre('Get-FileHash -Algorithm SHA256 EonLociMap-v'+version+'-*.zip\nGet-Content SHA256SUMS.txt')+note(t('Windows 程序未签名，仅供开发测试。请使用独立目录，保留之前的版本。','The Windows executable is unsigned and intended for development testing. Extract it into a separate folder and keep your previous version.')))
+ +'<div id="windows">'+section(t('02　Windows x64 便携版','02　Portable Windows x64 app'),t('解压后双击 eonloci-map.exe。中间的黑色站点是观景桥。点击后标题栏会显示名称。按 1、2、3 分别切换公园、步道、站点，空格复位。','Extract the ZIP and open eonloci-map.exe. Click the middle stop to see Lookout bridge in the title bar. Press 1, 2 or 3 for the park, trail or stops and Space to reset.'),pre('.\\eonloci-map.exe --version\n.\\eonloci-map.exe --smoke\n.\\eonloci-map.exe river.geojson')+note(t('从命令行打开单个文件时，所有要素位于同一图层，用数字 1 切换。','A file opened from the command line creates one layer. Press 1 to toggle it.')))+'</div>'
+ +section(t('03　Web SDK 本地运行','03　Run the Web SDK locally'),t('在解压目录启动静态服务器。以下命令需要 Python 3。在浏览器中打开本机地址，按 Ctrl+C 停止服务器。','Start a static server in the extracted directory. The example uses Python 3. Open the loopback URL in a browser and stop the server with Ctrl+C.'),pre('python -m http.server 8080 --bind 127.0.0.1\n# http://127.0.0.1:8080/')+
+ '<p>'+t('要加载自己的点位，可用下方内容新建 demo.html，放在 map.js 和 WASM 文件旁，再从本机服务器访问。','Save this as demo.html beside map.js and the WASM file. Open it through the local server to render a custom point.')+'</p>'+
+ pre(`<!doctype html>
+<meta charset="utf-8">
+<canvas tabindex="0" style="width:100%;height:460px"></canvas>
+<script type="module">
+import {createMap} from './map.js'
+const bytes = await fetch('./eonloci_wasm.wasm').then(r => r.arrayBuffer())
+const map = await createMap(document.querySelector('canvas'), bytes, {
+  blank: true, onPick: hit => console.log(hit)
+})
+map.addGeoJSON('sites', {
+  type:'Point', coordinates:[120,30]
+}, {fill:'#e65a35', radius:10})
+map.fitLayer('sites')
+</script>`)+btn(link('api'),t('查阅接口','Explore the API')))
+ +section(t('排查空白地图','Troubleshoot a blank map'),t('确认 canvas 的高度不为零，检查 map.js 和 WASM 请求是否成功。自定义图层不可见时，核对经纬度顺序并调用 fitLayer。首页示例可直接离线打开，SDK 模块示例需 HTTP 服务。','Check that the canvas has height and both JS and WASM requests succeed. Check longitude before latitude and use fitLayer. The standalone homepage works offline. The SDK module example requires HTTP.'))
+ +section(t('常见问题','FAQ'),t('关于数据、格式和运行环境的常见疑问。','Common questions about data, formats and runtime.'),'<div class="faq">'
+ +'<details><summary>'+t('我的 GeoJSON 文件会上传到服务器吗？','Will my GeoJSON file be uploaded?')+'</summary><p>'+t('不会。官网示例和本地文件都在浏览器内解析和绘制，不会上传到 EonLociMap 服务器。只有当你自行配置 XYZ 瓦片服务时，SDK 才会请求外部瓦片。','No. The demo and your files are parsed and rendered in the browser. Nothing is uploaded to EonLociMap servers. External tiles are requested only if you configure an XYZ service.')+'</p></details>'
+ +'<details><summary>'+t('支持哪些 GeoJSON 几何类型？','Which GeoJSON geometry types are supported?')+'</summary><p>'+t('支持 Point、LineString、Polygon（含内环）、MultiPoint、MultiLineString、MultiPolygon 以及 Feature 和 FeatureCollection。暂不支持 GeometryCollection 和空几何。','Point, LineString, Polygon with holes, MultiPoint, MultiLineString, MultiPolygon, Feature and FeatureCollection are supported. GeometryCollection and null geometries are not.')+'</p></details>'
+ +'<details><summary>'+t('文件大小和命令大小有限制吗？','Are there size limits?')+'</summary><p>'+t('网页文件和单条序列化命令各限 8 MiB。建议拆分大型数据，或先在本地预处理后再加载。','Both the file and each serialized command are capped at 8 MiB. Split large datasets or preprocess them before loading.')+'</p></details>'
+ +'<details><summary>'+t('为什么直接双击 HTML 时 SDK 示例空白？','Why is the SDK example blank when opened as a file?')+'</summary><p>'+t('浏览器的 ES 模块和 WASM 安全策略要求通过 HTTP 访问。请按第 03 步启动本地静态服务器。首页 index.html 已内嵌全部资源，可以离线双击打开。','ES modules and WASM require HTTP due to browser security policies. Start a local static server as in step 03. The standalone homepage embeds all assets and works offline.')+'</p></details>'
+ +'<details><summary>'+t('Windows 便携程序未签名安全吗？','Is the unsigned Windows app safe?')+'</summary><p>'+t('当前版本仅供开发测试，未购买代码签名证书。请只从 GitHub Releases 下载，并核对 SHA-256 校验值。不要用于生产环境或处理敏感数据。','This preview is for development testing and is not code-signed. Download only from GitHub Releases and verify SHA-256 checksums. Do not use it in production or with sensitive data.')+'</p></details>'
+ +'</div>')
+ }
+ if(id==='api'){
+ title=t('Web SDK 接口','Web SDK reference')
+ intro=t('一个异步工厂和 13 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 13 instance methods. Each canvas owns a WebAssembly instance.')
+ body=section(t('初始化选项','Initialization options'),t('center 为 [经度, 纬度]，默认 [120,30]。zoom 默认 12。blank 设为 true 时使用纯色背景。xyz 接受 256 像素的 Web 墨卡托瓦片模板。','center is [longitude, latitude], default [120,30]. zoom defaults to 12. blank starts with a plain background. xyz accepts a 256 px Web Mercator tile template.'),
+ pre(`const map = await createMap(canvas, bytes, {
+  center: [120, 30], zoom: 12,
+  // xyz: '/tiles/{z}/{x}/{y}.png',
+  onView: (lon, lat, zoom) => console.log(lon, lat, zoom),
+  onPick: hit => console.log(hit?.properties),
+  onError: url => console.warn(url)
+})`)+note(t('onView 在绘制后收到中心和缩放级别。onPick 接收 Hit 或 null。onError 提供加载失败的瓦片 URL。使用第三方瓦片时请遵守其授权和署名要求。','onView receives center and zoom after rendering. onPick receives a Hit or null. onError receives failed tile URLs. Follow provider licensing and attribution terms.')))
+ +'<section><h2>'+t('按名称或功能查找','Find a method')+'</h2><label for="filter">'+t('搜索方法和说明','Search names and descriptions')+'</label><br><input id="filter" type="search" placeholder="fitLayer / style / pick"> <output id="count" aria-live="polite">14 / 14</output>'+
+ methods.map(([n,z,e])=>'<div class="method" id="'+n.split('(')[0]+'"><code>'+n+'</code><p>'+t(z,e)+'</p></div>').join('')+'</section><script>const q=document.querySelector("#filter"),rows=[...document.querySelectorAll(".method")];q.oninput=()=>{for(const r of rows)r.hidden=!r.textContent.toLowerCase().includes(q.value.trim().toLowerCase());document.querySelector("#count").textContent=rows.filter(r=>!r.hidden).length+" / "+rows.length}</script>'
+ +section(t('样式和返回值','Styles and results'),t('stroke、fill 使用 #RRGGBB 或 #RRGGBBAA。width 和 radius 为 0.5–64 像素。Hit 包含 layer、index、id、type、properties。多部件仍返回原始要素。','stroke and fill accept #RRGGBB or #RRGGBBAA. width and radius range from 0.5 to 64 px. Hit contains layer, index, id, type and properties. Multipart hits preserve the feature.'),pre("map.setStyle('sites', {stroke:'#164a44', fill:'#58b69088', width:2, radius:8})\nconsole.log(map.listLayers())\nmap.destroy()")+btn(source+'/web/map.d.ts',t('类型声明','Type declarations')))
+ +section(t('输入限制','Input limits'),t('仅使用有限数值。单条序列化命令最多 8 MiB，画布缓冲区每边最多 4096 像素。重复图层名、无效颜色或未闭合的多边形会抛出异常。','Use finite numbers. Serialized commands are capped at 8 MiB and the canvas buffer at 4096 px per axis. Duplicate names, invalid colors and unclosed rings throw errors.'))
+ }
+ if(id==='bench'){
+ title=t('性能与绘制一致性','Performance and rendering parity')
+ intro=t('单次本地测试，使用同一份 7 要素合成街区。数值仅反映该设备和数据集，不代表大图层性能或浏览器帧率。','One local run on the same seven-feature synthetic scene. Results apply to this machine and dataset only. They do not measure large layers or browser frame rate.')
+ const m=metrics
+ function result(name,label,values){
+ const a=[...values].sort((a,b)=>a-b)
+ return '<article class="tile kpi"><small>'+name+' · '+label+'</small><strong class="num">'+((a[29]+a[30])/2).toFixed(3)+' ms</strong><p>P95　'+a[56].toFixed(3)+' ms</p></article>'
+ }
+ body=grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
+ +section(t('测试环境和方法','Environment and method'),esc(m.cpu)+' · Windows x64 · Node.js '+m.node+' · v'+version+' · 960 × 600',
+ '<p>'+t('每项预热 10 次，再连续计时 60 次。绘制测量 WASM 生成一帧的耗时，不含下载、编译、DOM 和屏幕合成。拾取测量对 3 号站的调用，包括 JSON 编解码。P95 取排序后第 57 项。','Each test warms up ten times before 60 timed calls. Draw measures one WASM frame excluding downloads, compilation, DOM and compositing. Picking measures station 3 including JSON encoding and decoding. P95 is the 57th sorted value.')+'</p><p>'+t('另外读取 Windows 离屏帧并与 WASM 帧逐像素比较，任一通道不同计为一个不同像素。','A separate comparison counts each pixel with any RGBA channel difference between the Windows and WASM offscreen frames.')+'</p>')
+ +section(t('复现测试','Reproduce the run'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
+ }
+ if(id==='community'){
+ title=t('参与 EonLociMap','Contribute to EonLociMap')
+ intro=t('复现一个小问题、补充一组测试或校对一句翻译，都可以从这里开始。','Start with a minimal report, a regression test or a translation correction.')
+ body=grid(tile('01 / ENGINE',t('地图问题','Engine issues'),t('提供版本、平台、操作步骤、期望和实际结果。用最小的合成 GeoJSON 复现问题。','Include the version, platform, steps and expected and actual results. Reproduce with minimal synthetic GeoJSON.'),btn(repo+'/issues',t('引擎反馈','Engine issues'))),
+ tile('02 / DOCS',t('网站与翻译','Website and translations'),t('附上具体页面、语言、浏览器和屏幕宽度。标明需要修正的段落或链接。','Include the page, language, browser and viewport width. Identify the affected paragraph or link.'),btn(repo+'-website/issues',t('网站反馈','Website issues'))),
+ tile('03 / CODE',t('代码贡献','Code changes'),t('先阅读贡献指南。每次集中解决一个问题，附带回归测试及数据授权说明。','Read the contribution guide. Keep each change focused. Include regression tests and data licensing notes.'),btn(repo+'/blob/main/CONTRIBUTING.md',t('贡献指南','Contributing'))))
+ +note(t('公开反馈前请移除访问令牌、客户资料、真实敏感位置和截图中的私人信息。','Remove tokens, client data, sensitive coordinates and personal information from public reports.'))
+ +section(t('提交前验证','Check before submitting'),t('在引擎仓库根目录运行基础检查。涉及网页交互时再验证 WebAssembly 和浏览器示例。','Run the baseline checks at the engine root. For browser changes, also check WebAssembly and the interactive demo.'),pre('cargo fmt --all --check\ncargo test --locked --workspace\ncargo build --locked --release -p eonloci-wasm --target wasm32-unknown-unknown\nnode web/smoke.mjs'))
+ }
+ if(id==='roadmap'){
+ title=t('版本与开发路线','Releases and roadmap')
+ intro=t('以完整标签选择预览包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
+ body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('支持本地 GeoJSON、图层顺序与样式、多部件拾取和跨日期变更线定位。改进拖动误触、宽画布拾取及资源清理。','Local GeoJSON, layer ordering and styling, multipart picking and antimeridian fitting. Improves drag handling, wide-canvas picking and cleanup.'),btn(home+'#download',t('下载与校验','Download and verify')))
+ +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期预览包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent previews to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('Windows x64 与 Web SDK；本地 GeoJSON 点线面、多部件、图层样式与拾取；跨 180° 定位；XYZ 瓦片接入。','Windows x64 and Web SDK; local GeoJSON points, lines, polygons, multipart, styling and picking; antimeridian fitting; XYZ tiles.')+'</td><td>'+t('仅供开发测试。','For development testing only.')+'</td></tr>'
+ +'<tr><td><code>v0.2.0</code></td><td>'+t('已撤回','Withdrawn')+'</td><td>'+t('早期二维地图开发预览。','Earlier preview of the 2D map engine.')+'</td><td>'+t('请勿使用，回退到 v'+version+'。','Do not use; roll back to v'+version+'.')+'</td></tr>'
+ +'<tr><td><code>v0.1.0</code></td><td>'+t('源码快照','Source snapshot')+'</td><td>'+t('早期源码归档，无对应预编译包和完整验收记录。','Early source archive without prebuilt packages or full acceptance records.')+'</td><td>'+t('仅用于历史参考。','For historical reference only.')+'</td></tr>'
+ +'</tbody></table>')
+ +section(t('历史预览','Earlier builds'),t('旧版 v0.2.0 预览已撤回。早期 v0.1.0 仅为源码快照。请按当前完整标签选择下载，不要仅按数字大小判断先后。','The former v0.2.0 preview was withdrawn. The original v0.1.0 was a source snapshot. Use the current full tag instead of sorting by version number.'))
+ +section(t('三维与移动端规划','3D and mobile planning'),t('计划在共享地图内核上探索地形、三维瓦片和矢量拉伸。目标平台包括 Windows、WebAssembly、iOS 和 Android。','Future work will explore terrain, 3D tiles and vector extrusion in the shared map engine. Target platforms include Windows, WebAssembly, iOS and Android.'),
+ grid(tile('01 / SCENE',t('三维场景','3D scene'),t('SceneView 相机、深度缓冲、基础三维几何与拾取。WebGPU 优先，WebGL2 回退，无 GPU 时回退二维。','SceneView camera, depth buffer, basic 3D geometry and picking. WebGPU first, WebGL2 fallback, 2D fallback without GPU.')),
+ tile('02 / TERRAIN',t('地形','Terrain'),t('支持 Terrain-RGB 和 quantized-mesh 高程瓦片，叠加现有 XYZ 影像。','Terrain-RGB and quantized-mesh elevation tiles with existing XYZ imagery overlay.')),
+ tile('03 / TILES',t('三维瓦片','3D Tiles'),t('加载 3D Tiles 1.0/1.1 的 b3dm、i3dm、pnts 和 glb，按屏幕空间误差调度 LOD。','Load 3D Tiles 1.0/1.1 b3dm, i3dm, pnts and glb with screen-space-error LOD scheduling.')),
+ tile('04 / VECTOR',t('矢量拉伸','Vector extrusion'),t('MVT 和 GeoJSON 建筑白模、体块样式与三维标注，保持二维/三维样式语义一致。','MVT and GeoJSON building extrusion, volume styling and 3D labels with consistent 2D/3D semantics.')),
+ tile('05 / MOBILE',t('移动端','Mobile'),t('iOS Metal 与 Android Vulkan 绑定，单指平移、双指缩放旋转，按设备能力分级 LOD。','iOS Metal and Android Vulkan bindings, one-finger pan and two-finger zoom/rotate with device-tiered LOD.')),
+ tile('06 / FALLBACK',t('降级策略','Fallback'),t('桌面和 Web 保留二维 CPU 路径；三维初始化失败时返回能力报告，不阻塞现有业务。','Keep the 2D CPU path on desktop and web; return capability reports on 3D init failure without blocking existing workflows.')))
+ +note(t('三维与移动端属于长期规划，当前 v'+version+' 仍为二维开发预览，不包含地形、模型或移动端 SDK。','3D and mobile are long-term plans. The current v'+version+' remains a 2D developer preview without terrain, models or mobile SDKs.')))
+ +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('大图层拾取、瓦片缓存和浏览器组件反复挂载后的内存使用。','Large-layer picking, tile caching and memory after repeated browser mounts.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
+ +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))
+ }
+ const url='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'-en':'')+'.html'
+ const altUrl='https://guotao0628.github.io/EonLociMap-website/'+id+(en?'':'-en')+'.html'
+ const jsonLd=JSON.stringify({'@context':'https://schema.org','@type':'WebPage','name':title+' · EonLociMap','description':intro,'url':url,'inLanguage':lang,'isPartOf':{'@type':'WebSite','name':'EonLociMap','url':'https://guotao0628.github.io/EonLociMap-website/'}})
+ return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · EonLociMap</title><meta name="description" content="${intro}"><link rel="canonical" href="${url}"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="alternate" hreflang="${en?'zh-CN':'en'}" href="${altUrl}"><meta property="og:type" content="website"><meta property="og:site_name" content="EonLociMap"><meta property="og:title" content="${title} · EonLociMap"><meta property="og:description" content="${intro}"><meta property="og:url" content="${url}"><meta property="og:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><meta property="og:locale" content="${en?'en_US':'zh_CN'}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title} · EonLociMap"><meta name="twitter:description" content="${intro}"><meta name="twitter:image" content="https://guotao0628.github.io/EonLociMap-website/mark.svg"><script type="application/ld+json">${jsonLd}</script></head><body>${header}<main id="content" class="doc"><small> EONLOCIMAP　/　${id.toUpperCase()}　/　v${version}</small><h1>${title}</h1><p class="intro">${intro}</p>${body}</main>${footer}</body></html>`
+}

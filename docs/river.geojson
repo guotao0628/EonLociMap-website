@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "zone",
+      "properties": {
+        "name": "滨河公园",
+        "en": "River park"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              119.924469,
+              30.0047571
+            ],
+            [
+              119.9742508,
+              30.0133788
+            ],
+            [
+              120.0257492,
+              30.0098113
+            ],
+            [
+              120.0343323,
+              29.9744267
+            ],
+            [
+              119.9897003,
+              29.9616375
+            ],
+            [
+              119.9375153,
+              29.9702629
+            ],
+            [
+              119.924469,
+              30.0047571
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "route",
+      "properties": {
+        "name": "滨河步道",
+        "en": "River trail"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            119.8970032,
+            29.9625298
+          ],
+          [
+            119.9121094,
+            29.9646119
+          ],
+          [
+            119.9083328,
+            29.9762111
+          ],
+          [
+            119.9478149,
+            29.9931613
+          ],
+          [
+            119.9687576,
+            29.9958373
+          ],
+          [
+            119.9879837,
+            29.9803745
+          ],
+          [
+            120.0205994,
+            29.9845378
+          ],
+          [
+            120.0360489,
+            30.022297
+          ],
+          [
+            120.0487518,
+            30.0240805
+          ],
+          [
+            120.0511551,
+            30.0297282
+          ],
+          [
+            120.0926971,
+            30.0350783
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 1,
+      "properties": {
+        "name": "西门",
+        "en": "West gate"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.8970032,
+          29.9625298
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 2,
+      "properties": {
+        "name": "林荫道",
+        "en": "Grove"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.9478149,
+          29.9931613
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 3,
+      "properties": {
+        "name": "观景桥",
+        "en": "Lookout bridge"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.9879837,
+          29.9803745
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 4,
+      "properties": {
+        "name": "北岸",
+        "en": "North bank"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.0360489,
+          30.022297
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5,
+      "properties": {
+        "name": "东门",
+        "en": "East gate"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.0926971,
+          30.0350783
+        ]
+      }
+    }
+  ]
+}
