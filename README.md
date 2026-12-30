@@ -6,14 +6,14 @@
 
 EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前仅提供 Windows 与 Web 二维预览。见[开发规划](docs/roadmap.html)。
 
-双击 docs/index.html 即可离线运行。页面内嵌 Rust WASM 和地图适配器，模拟街区不对应实际道路。
+双击 docs/offline.html 即可离线体验内嵌地图。在线首页从 docs/map-runtime.js 按需加载地图。模拟街区不对应实际道路。
 
 [编号瓦片示例](https://guotao0628.github.io/EonLociMap-website/#xyz)按需加载随包提供的 4 张 PNG。第 1 级水平重复，拖动时查看请求次数和缓存估算。离线运行时请保留 docs/tiles 目录。
-## v0.1.0-beta.1 · 二维测试版
+## v0.1.0-beta.2 · 二维测试版
 
-本版沿用 alpha.6 的 Windows 参数和 Web 类型声明。官网包含同版本 SDK、下载包、六轮功能回归结果及 [alpha.6 回退入口](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-alpha.6)。在观测页聚焦画布后按方向键平移，按 Home 定位本页站点。
+本版沿用 beta.1 的 Windows 参数和 Web 类型声明。官网包含同版本 SDK、下载包、万点拾取与稳定性结果及 [beta.1 回退入口](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-beta.1)。在观测页聚焦画布后按方向键平移，按 Home 定位本页站点。
 
-The 2D beta keeps the existing CLI and SDK interfaces. The site includes the matching SDK, downloads, regression results and a link to the previous preview. Focus the observations canvas and press Home to fit the stations.
+The 2D beta keeps the existing CLI and SDK interfaces. The site includes the matching SDK, downloads, point picking benchmarks and a link to the previous preview. Focus the observations canvas and press Home to fit the stations.
 
 [EonLociDB Maps 观测页](https://guotao0628.github.io/EonLociMap-website/#maps) 使用包内合成样例。加载时明确指定 SRID 4326，显示版本、页内条数和部分结果提示。实际 CLI 导出联调见[回归报告](https://guotao0628.github.io/EonLociMap-website/bench.html)。
 
@@ -23,7 +23,7 @@ The numbered XYZ example uses the four local zoom 1 tiles in the Web SDK. Unmoun
 
 ## 构建和检查 · Build and check
 
-从 [v0.1.0-beta.1](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-beta.1) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本和 TypeScript 7.0.2，在本仓库根目录执行下列命令。参数指向包含 map.js、map.d.ts、eonloci_wasm.wasm、maps.geojson、dateline.geojson、river.geojson 和 tiles/ 的解压目录。
+从 [v0.1.0-beta.2](https://github.com/guotao0628/EonLociMap/releases/tag/v0.1.0-beta.2) 下载 Web SDK，核对 SHA256SUMS.txt 并解压。使用 Node.js 22 或更高版本和 TypeScript 7.0.2，在本仓库根目录执行下列命令。参数指向包含 map.js、map.d.ts、eonloci_wasm.wasm、maps.geojson、dateline.geojson、river.geojson 和 tiles/ 的解压目录。
 
 Extract the verified Web SDK from the linked preview. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and all three sample GeoJSON files.
 
@@ -39,7 +39,7 @@ node scripts/browser.cjs
 node scripts/family.cjs
 ```
 
-首页交互、导航、搜索过滤和地图宿主均使用 TypeScript 严格模式编译。构建时将编译结果嵌入静态页面，保留离线使用能力。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。首页支持离线使用，子页面和示例数据需保留目录结构。
+首页交互、导航、搜索过滤和地图宿主均使用 TypeScript 严格模式编译。构建时生成在线地图脚本和独立离线示例。浏览器测试需要 Playwright 和 Edge。提交 src、scripts 及生成的 docs 文件，GitHub Pages 从 main 分支的 /docs 发布。离线示例可单独保存，子页面和示例数据需保留目录结构。
 
 The build checks the WASM hash against src/metrics.json. For a new release, extract the matching Windows and Web packages on Windows x64, run the benchmark below, update versioned copy and rebuild. Browser tests require Playwright and Edge. Pages serves the committed docs directory.
 
@@ -65,7 +65,7 @@ Run node scripts/check.mjs to verify the sitemap, links, embedded SDK, sample an
 
 ## GeoJSON 图层 · Layer validation
 
-[六类几何与长 ID](https://guotao0628.github.io/EonLociMap-website/?demo=six#map) · [Regression script](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-beta.1/web/geojson.mjs)
+[六类几何与长 ID](https://guotao0628.github.io/EonLociMap-website/?demo=six#map) · [Regression script](https://github.com/guotao0628/EonLociMap/blob/v0.1.0-beta.2/web/geojson.mjs)
 
 The sample is embedded for offline use. Browser checks exercise failed imports and retention of the previous layer. The seven-feature run uses the current release. The 10,000-point dataset below remains a historical comparison of alpha.1 and alpha.2.
 

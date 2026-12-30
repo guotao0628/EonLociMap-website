@@ -61,6 +61,8 @@ for(const lang of ['','-en']){
  assert(!index.includes('HOST_SCRIPT'))
  const api=read('docs/api'+lang+'.html','utf8')
  for(const method of ['addMaps','mapsInfo','resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
+ assert(bench.includes('beta.1 → beta.2') && bench.includes('33.3') && bench.includes('45.6') && bench.includes('220 KiB'))
+ assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-beta.1'))
  assert(bench.includes('alpha.6 → beta.1') && bench.includes('25.4') && bench.includes('62.8'))
  assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-alpha.6'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
