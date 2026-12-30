@@ -6,7 +6,7 @@ const data=JSON.parse(read('docs/metrics.json'))
 let total=0
 for(const name of names){
  const text=read('docs/'+name,'utf8')
- assert(!/ENGINE_VERSION|DATELINE_BYTES|SITE_(?:CSS|HEADER|FOOTER)|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
+ assert(!/ENGINE_VERSION|MAPS_BYTES|DATELINE_BYTES|SITE_(?:CSS|HEADER|FOOTER)|,FIXTURE|vVERSION|ghp_|github_pat_|Administrator|Workbook/i.test(text.replace(/base64,[\w+/=]+|atob\('[\w+/=]+'/g,'')),name)
  assert(text.includes(data.version),name)
  assert.equal((text.match(/<h1[ >]/g)||[]).length,1,name)
  for(const [,href] of text.matchAll(/href="([^"]*)"/g)){
@@ -25,6 +25,10 @@ const root='docs/downloads/v'+data.version+'/'
 const entries=read(root+'SHA256SUMS.txt','utf8').trim().split(/\r?\n/)
 const expected=new Set(['web-sdk','windows-x64'].map(s=>'EonLociMap-v'+data.version+'-'+s+'.zip'))
 const index=read('docs/index.html','utf8')
+const maps=read('docs/maps.geojson')
+assert(index.includes("atob('"+maps.toString('base64')+"')") && index.includes('id="mapsLoad"'))
+const page=JSON.parse(maps)
+assert(page.truncated===true && page.version_id==='sample-01' && page.features.length===2)
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const line of entries){
  const [digest,name]=line.split(/\s+/)
@@ -51,7 +55,7 @@ for(const lang of ['','-en']){
  assert(index.includes('id="xyzStop"') && index.includes('function setupTileExample('))
  assert(!index.includes('HOST_SCRIPT'))
  const api=read('docs/api'+lang+'.html','utf8')
- for(const method of ['resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
+ for(const method of ['addMaps','mapsInfo','resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)

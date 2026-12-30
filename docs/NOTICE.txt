@@ -1,4 +1,4 @@
 EonLociMap website
 Copyright 2026 EonLociMap contributors
-Includes EonLociMap v0.1.0-alpha.5 WebAssembly, JavaScript and synthetic sample data under Apache-2.0.
+Includes EonLociMap v0.1.0-alpha.6 WebAssembly, JavaScript and synthetic sample data under Apache-2.0.
 See docs/THIRD_PARTY.txt for dependency notices.

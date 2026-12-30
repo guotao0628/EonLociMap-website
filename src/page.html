@@ -30,7 +30,16 @@ SITE_ALTERNATES
 .links a{text-decoration:underline;text-underline-offset:3px;color:var(--link)}
 @media(max-width:650px){#download{padding:24px 20px}.tag{letter-spacing:0}.actions{gap:10px}#download .btn{font-size:13px}#download h2{font-size:22px}}
 SITE_CSS
-#xyz [hidden]{display:none}#xyzCanvas{min-height:400px}#xyzView .guide{column-gap:24px;row-gap:6px}#xyzView .guide>span{white-space:nowrap}#xyzView .guide b{margin-left:8px}@media(max-width:550px){#xyzView .guide{display:grid;grid-template-columns:auto auto;justify-content:space-between;font-size:12px;column-gap:8px;padding:12px}#xyz .actions button{padding:10px 14px}}
+#maps [hidden],#xyz [hidden]{display:none}#xyzCanvas{min-height:400px}#xyzView .guide{column-gap:24px;row-gap:6px}#xyzView .guide>span{white-space:nowrap}#xyzView .guide b{margin-left:8px}@media(max-width:550px){#xyzView .guide{display:grid;grid-template-columns:auto auto;justify-content:space-between;font-size:12px;column-gap:8px;padding:12px}#xyz .actions button{padding:10px 14px}}
+#mapsView{border-radius:14px;overflow:hidden;margin-top:18px;background:var(--surface-soft)}
+.stationPlot{position:relative;overflow:hidden}
+.stationPlot:after{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#1162580a 1px,transparent 1px),linear-gradient(90deg,#1162580a 1px,transparent 1px);background-size:36px 36px}
+#maps .stationBadge{position:absolute;z-index:1;transform:translate(-50%,calc(-100% - 19px));padding:0;width:36px;height:32px;min-height:0;background:#fff;border:1px solid #79a59d;border-radius:9px;color:#144943;font:600 15px system-ui;box-shadow:0 2px 7px #134b3a12}
+#maps .stationBadge[aria-pressed=true],#maps .stationBadge:hover{background:#105f58;border-color:#105f58;color:white}
+#mapsCanvas{display:block;width:100%;height:clamp(180px,24vh,290px);min-height:0}
+.mapsMeta,.mapsReading{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 20px;font-size:14px}
+#mapsPartial{padding:4px 10px;background:#ffebc4;color:#714103;font-weight:650;border-radius:6px}
+#mapsPick:empty{display:none}#mapsPick{font-size:18px}#mapsHint{opacity:.85}
 </style>
 </head>
 <body>
@@ -48,11 +57,11 @@ SITE_HEADER
 <section id="download" aria-labelledby="releaseTitle">
 <div><small>vENGINE_VERSION　/　PRE-RELEASE</small>
 <h2 id="releaseTitle" data-en="Try the same map on Windows and the web">在 Windows 和浏览器里试用同一张地图</h2>
-<p data-en="The Web SDK includes a TypeScript example you can mount and unmount. Both packages include local sample data. The Windows build is unsigned and intended for development testing.">Web SDK 附带可挂载和卸载的 TypeScript 示例。两个包均包含离线样例。Windows 程序未签名，仅供开发测试。</p></div>
+<p data-en="Open an EonLociDB Maps GeoJSON page on Windows or the web. Both archives include a synthetic example. The unsigned Windows build is for development testing.">Windows 和 Web 可读取 EonLociDB Maps 导出的 GeoJSON 观测页。两个包均附带合成样例。Windows 程序未签名，仅供开发测试。</p></div>
 <div><div class="actions">
 <a id="winDownload" class="btn primary" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows x64 ↓</a>
 <a id="webDownload" class="btn" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK ↓</a>
-</div><div class="links"><a data-page="bench" href="bench.html" data-en="Regression and performance">功能与性能报告</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
+</div><div class="links"><a href="#maps" data-en="Try Maps">试用观测页</a><a data-page="bench" href="bench.html" data-en="Regression and performance">功能与性能报告</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
 <p class="fallback"><span data-en="GitHub mirrors">GitHub 备用下载</span>　
 <a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows</a><a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK</a><a href="REPO/releases/download/vENGINE_VERSION/SHA256SUMS.txt">SHA-256</a></p></div>
 </section>
@@ -61,8 +70,29 @@ SITE_HEADER
 <article><small>01.2　/　XYZ</small><h3 data-en="Reuse visible tiles">复用可见瓦片</h3><p data-en="Windows and Web share a request queue and cache policy. Pan across the same world twice and check the request count.">Windows 与 Web 采用相同的请求调度和缓存策略。试着水平拖动编号地图，观察重复区域的请求次数。</p><a href="#xyz" data-en="Try XYZ tiles →">试用编号瓦片 →</a></article>
 <article><small>01.3　/　RENDER</small><h3 data-en="Share a renderer">复用同一套绘制代码</h3><p data-en="Render points, lines and polygons with holes, including multipart features. Try Cross 180° to see a short route from 179°E to 179°W.">支持 GeoJSON 点、线、带孔多边形及其多部件形式。点击“跨越 180°”，查看从东经 179° 到西经 179° 的短航线。</p></article></div></section>
 <div class="note" data-en="Use WGS84 longitude and latitude. Supply IDs larger than 9,007,199,254,740,991 as strings. GeometryCollection and null geometries are unsupported.">使用 WGS84 经纬度。超过 9,007,199,254,740,991 的整数 ID 请用字符串保存。暂不支持 GeometryCollection 和空几何。</div>
+<section class="block" id="maps" aria-labelledby="mapsTitle">
+<small>01.4　/　EONLOCIDB MAPS</small>
+<h2 id="mapsTitle" data-en="Read a page of observations">读取一页观测数据</h2>
+<p data-en="Open the offline sample and select a point or its label to read its rainfall. The two synthetic stations are part of a larger result. A partial page only shows the records returned so far.">打开离线样例，点选观测站或字母标签查看降雨量。这一页包含两个模拟站点。页面标记为“部分结果”时，图上仅显示本页返回的记录。</p>
+<div class="actions"><button class="primary" id="mapsLoad" data-en="Open sample">打开观测页</button>
+<button id="mapsStop" hidden data-en="Close sample">关闭观测页</button>
+<button id="mapsFit" hidden data-en="Fit points">定位全部站点</button>
+<a href="maps.geojson" download data-en="Sample GeoJSON ↓">下载样例 ↓</a>
+<a data-page="guide" href="guide.html" data-en="Import guide →">查看导入步骤 →</a></div>
+<p id="mapsError" hidden role="alert" data-en="Could not open the sample. Please try again.">无法打开样例，请重试。</p>
+<div id="mapsView" hidden>
+<div class="mapsMeta">
+<span id="mapsPartial" data-en="Partial page">部分结果</span>
+<span id="mapsSrid"></span>
+<span><span data-en="Version">版本</span> <b id="mapsVersion"></b></span>
+<span><span data-en="Records on page">本页记录</span> <b id="mapsCount"></b></span>
+</div>
+<div class="stationPlot"><canvas id="mapsCanvas" tabindex="0" aria-label="模拟观测站 / Sample observation stations"></canvas></div>
+<div class="mapsReading" aria-live="polite"><span data-en="Station · Rainfall">站点 · 降雨量</span><strong id="mapsPick"></strong><span id="mapsHint" data-en="Select a point on the map">请点选图上的站点</span></div>
+</div>
+</section>
 <section class="block" id="xyz" aria-labelledby="xyzTitle">
-<small>01.4　/　WEB SDK · XYZ</small>
+<small>01.5　/　WEB SDK · XYZ</small>
 <h2 id="xyzTitle" data-en="Map lifecycle">地图挂载与卸载</h2>
 <p data-en="Mount the map and pan across four numbered tiles at zoom 1. Reset keeps the cache. Unmount releases it. Mount again to start with a fresh map.">挂载地图，左右拖动四张编号瓦片。复位会保留缓存，卸载会释放缓存。重新挂载后，从一张新地图开始。样例只包含第 1 级。</p>
 <div class="actions"><button class="primary" id="xyzLoad" data-en="Mount map">挂载地图</button>
@@ -148,6 +178,7 @@ const initialZoom=districtZoom()
 const wasmBytes=Uint8Array.from(atob('BINARY'),c=>c.charCodeAt(0))
 HOST_SCRIPT
 const pageLifetime=setupTileExample(createMap,wasmBytes)
+setupMapsExample(createMap,wasmBytes,pageLifetime)
 createMap($('#map canvas'),wasmBytes,{signal:pageLifetime,zoom:initialZoom,onPick:hit=>{error="";inspect(hit)},onView:(x,y,z)=>{
  $('output').textContent=x.toFixed(4)+'°  /  '+y.toFixed(4)+'°   ·   Z '+z.toFixed(2)
 }}).then(map=>{

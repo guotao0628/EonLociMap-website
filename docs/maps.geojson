@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "version_id": "sample-01",
+  "truncated": true,
+  "features": [
+    {
+      "type": "Feature",
+      "id": "90071992547409931234",
+      "geometry": {"type":"Point", "coordinates":[110.02,30.04]},
+      "properties": {
+        "observation_id": "90071992547409931234", "station_id": "A",
+        "point": [110.02,30.04], "rain_mm": 12.5, "region_revision": null,
+        "quality": {"checked":true, "flags":["演示","demo"]}
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "obs-B",
+      "geometry": {"type":"Point", "coordinates":[110.08,30.04]},
+      "properties": {
+        "observation_id": "obs-B", "station_id": "B",
+        "point": [110.08,30.04], "rain_mm": 0, "region_revision": null
+      }
+    }
+  ]
+}
