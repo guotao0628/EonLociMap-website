@@ -27,3 +27,9 @@ node scripts/bench.mjs ./web-sdk ./windows-x64
 ```
 
 [示例中心](https://guotao0628.github.io/EonLociMap-website/examples.html) · [API](https://guotao0628.github.io/EonLociMap-website/api.html) · [性能报告](https://guotao0628.github.io/EonLociMap-website/bench.html)
+
+## 下载与链接检查 · Download checks
+
+发布前将原始 ZIP 和 SHA256SUMS.txt 保存在 docs/downloads/v{version}/。保留原有文件名、字节和换行格式。首页优先使用站内文件，GitHub Releases 提供相同版本的备用下载。
+
+Run node scripts/check.mjs to verify the sitemap, links, embedded SDK, sample and ZIP checksums. Run node scripts/links.cjs with Playwright and Edge to test the external pages and actual downloads. Pass the deployed site URL with a trailing slash to repeat the browser test after publishing.

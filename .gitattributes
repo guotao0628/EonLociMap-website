@@ -1,1 +1,4 @@
 * text=auto eol=lf
+*.zip binary
+docs/downloads/** -text
+docs/downloads/**/SHA256SUMS.txt whitespace=cr-at-eol

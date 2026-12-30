@@ -20,6 +20,26 @@ for(const name of names){
   total++
  }
 }
+import {createHash} from 'node:crypto'
+const root='docs/downloads/v'+data.version+'/'
+const entries=read(root+'SHA256SUMS.txt','utf8').trim().split(/\r?\n/)
+const expected=new Set(['web-sdk','windows-x64'].map(s=>'EonLociMap-v'+data.version+'-'+s+'.zip'))
+const index=read('docs/index.html','utf8')
+const sha=b=>createHash('sha256').update(b).digest('hex')
+for(const line of entries){
+ const [digest,name]=line.split(/\s+/)
+ assert(expected.delete(name),'Unexpected filename '+name)
+ const content=read(root+name)
+ assert.equal(content.readUInt32LE(0),0x04034b50)
+ assert.equal(sha(content),digest,name)
+ assert(index.includes('href="'+root.slice(5)+name+'"'))
+ assert([...external].some(url=>url.endsWith('/download/v'+data.version+'/'+name)))
+}
+assert.equal(expected.size,0)
+assert.equal(sha(Buffer.from(index.match(/atob\('([A-Za-z0-9+/=]+)'/)[1],'base64')),data.sha256)
+assert(Buffer.from(index.match(/geo\+json;base64,([^"]+)/)[1],'base64').equals(read('docs/river.geojson')))
+const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html')
+assert.deepEqual(urls.sort(),names.sort())
 assert.equal(names.length,17)
 console.log(names.length,'pages',total,'local links',external.size,'external links')
 if(process.argv.includes('--links'))console.log([...external].join('\n'))

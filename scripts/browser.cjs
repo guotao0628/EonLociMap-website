@@ -19,8 +19,8 @@ try{
    const en=path.includes('-en')||path.includes('lang=en')
    assert.equal(await page.locator('html').getAttribute('lang'),en?'en':'zh-CN')
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+path)
-   if(width===390){await page.click('#toggle');assert.equal(await page.locator('#menu a:visible').count(),8)}
-   assert.equal(await page.locator('#menu a').count(),8)
+   if(width===390){await page.click('#toggle');assert.equal(await page.locator('#menu a:visible').count(),9);assert(await page.locator('.mobile-download').isVisible())}
+   assert.equal(await page.locator('#menu a[data-page]').count(),8)
    if(path==='product.html'){await page.click('#theme');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');await page.click('#theme')}
    if(path.startsWith('api')){
     await page.fill('#filter','fitLayer')
@@ -32,6 +32,20 @@ try{
     await page.waitForFunction(()=>document.querySelector('.coords').textContent.includes('120.0000'))
     assert.equal(await page.locator('[data-page="guide"]').first().getAttribute('href'),en?'guide-en.html':'guide.html')
    }
+  }
+  if(width===1366){
+  await page.goto(url('index.html?lang=en'))
+  await page.waitForFunction(()=>document.querySelector('.coords').textContent.includes('120.0000'))
+  for (const width of [320,600,920,1061,1100,1211,1366]) {
+    await page.setViewportSize({width,height:840})
+    await page.waitForTimeout(350)
+    assert(await page.evaluate(()=>{
+      const h=document.querySelector('header')
+      const c=document.querySelector('canvas')
+      const z=Number(document.querySelector('output').textContent.split('Z ').at(-1))
+      return h.scrollWidth<=h.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth && c.clientWidth/2-300*Math.pow(2,z-12)>10
+    }), 'Header or sample out of bounds at '+width)
+  }
   }
   await page.goto(url('examples-en.html'))
   await page.locator('a[href*="demo=hole"]').click()
