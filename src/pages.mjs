@@ -37,7 +37,7 @@ const methods=[
  ['setBlank(value)','切换纯色背景，保留矢量图层。','Switch to a plain background while keeping vector layers.'],
  ['pick(x, y)','以画布左上角为原点，传入 CSS 像素。返回最上方命中要素或 null。','Use CSS pixels from the canvas top left. Returns the topmost hit or null.'],
  ['setXYZ(template | null)','切换瓦片模板或移除图源。保留镜头和矢量图层，丢弃旧图源结果。','Switch the XYZ template or pass null to remove it. Preserve the view and vectors and discard old responses.'],
- ['refreshXYZ()','清空当前实例瓦片缓存，重新请求可见区域。浏览器仍可使用 HTTP 缓存。','Clear this map’s tile cache and reload visible tiles. Browser HTTP caching still applies.'],
+ ['refreshXYZ()','清空当前实例瓦片缓存。setBlank(true) 暂停时不会发请求，setBlank(false) 恢复后按视口加载。浏览器 HTTP 缓存仍然有效。','Clear this map’s tile cache. Requests stay paused after setBlank(true) until setBlank(false) resumes loading. Browser HTTP caching still applies.'],
  ['tileStats()','获取当前图源的请求、重试、取消与淘汰次数，以及排队、活动、失败、缓存数量和估算字节。','Read request, retry, cancellation and eviction counters along with queued, active, failed and cached tiles and estimated bytes.'],
  ['resize()','在下一帧读取画布尺寸。多次通知会合并。零宽高时暂停绘制，恢复后自动刷新。','Read layout on the next frame. Repeated calls coalesce. A zero-size canvas pauses drawing until it becomes visible.'],
  ['destroy()','释放监听器、请求与缓存，恢复画布属性。可以重复销毁，其他方法在销毁后抛出错误。','Release listeners, requests and caches and restore canvas attributes. Safe to repeat. Other calls throw after teardown.']
@@ -115,6 +115,7 @@ map.addGeoJSON('sites', {
 }, {fill:'#e65a35', radius:10})
 map.fitLayer('sites')
 </script>`)+btn(link('api'),t('查阅接口','Explore the API')))
+ +section(t('键盘操作与回退','Keyboard controls and rollback'),t('Windows 按数字键切换图层、空格复位、R 刷新瓦片、Tab 切换已配置的图源。长按只触发一次。Web 聚焦画布后用方向键平移、+ / - 缩放、Home 复位。Tab 留给页面导航。回退时恢复完整的 alpha.6 目录。','On Windows use 1–3 for layers, Space to reset, R to refresh and Tab to cycle configured sources. Each press acts once. On the web focus the canvas and use arrows, + / - and Home. Tab stays with the page. Restore the complete alpha.6 folder to roll back.'),btn(repo+'/releases/tag/v0.1.0-alpha.6',t('上一版下载','Previous downloads')))
  +section(t('04　试用 XYZ 瓦片','04　Try XYZ tiles'),t('两个压缩包都提供第 1 级的四张编号图片。Windows 端在解压目录运行下方命令。按 R 刷新，空格复位。Web 端打开上一步的 index.html，点击“编号瓦片”。','Both archives include four numbered images at zoom 1. Run this command from the unpacked Windows folder. Press R to refresh and Space to reset. On the web, open index.html over HTTP and choose XYZ tiles.'),pre('.\\eonloci-map.exe --xyz "tiles/{z}/{x}/{y}.png"')+btn(home+'#xyz',t('在线试用','Try online')))
  +section(t('05　接入宿主组件','05　Integrate with your host'),t('Web SDK 的 index.html 提供挂载和卸载按钮。查看 example.ts，了解如何为每次挂载创建 AbortController，在组件退出时调用 abort()。页面中多个地图需要独立画布。','Open the Web SDK index.html to try the mount and unmount controls. In example.ts, each mount owns an AbortController. The host calls abort() on teardown. Give each map a separate canvas.'),btn(home+'#xyz',t('在线试用','Try online'))+'　<a href="'+source+'/web/example.ts">example.ts ↗</a>')
  +section(t('06　读取 EonLociDB Maps 观测页','06　Read an EonLociDB Maps page'),t('先用压缩包内的 maps.geojson，再试用数据库命令行 geojson 导出的一页观测点。导出文件未声明坐标系，请从查询和数据集确认 SRID 为 4326，按经度、纬度排列。应用负责选择版本和翻页。','Start with maps.geojson in the archive. For your own data, export a page with the database CLI geojson command. The export omits the coordinate reference. Verify SRID 4326 and longitude first in the dataset and query. The host manages versions and paging.'),
@@ -130,7 +131,7 @@ map.fitLayer('sites')
  }
  if(id==='api'){
  title=t('Web SDK 接口','Web SDK reference')
- intro=t('一个异步工厂和 19 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 19 instance methods. Each canvas owns a WebAssembly instance.')
+ intro=t('沿用 alpha.6 的一个异步工厂和 19 个实例方法。每个画布持有独立的 WebAssembly 实例。','One async factory and 19 instance methods, unchanged since alpha.6. Each canvas owns a WebAssembly instance.')
  body=section(t('初始化选项','Initialization options'),t('center 为 [经度, 纬度]，默认 [120,30]。zoom 默认 12。blank 设为 true 时使用纯色背景。xyz 接受 256 像素的 Web 墨卡托瓦片模板。','center is [longitude, latitude], default [120,30]. zoom defaults to 12. blank starts with a plain background. xyz accepts a 256 px Web Mercator tile template.'),
  pre(`const map = await createMap(canvas, bytes, {
   center: [120, 30], zoom: 12,
@@ -172,7 +173,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  }
  if(id==='bench'){
  title=t('功能回归与性能','Regression and performance')
- intro=t('核对 EonLociDB Maps 观测页、Web SDK 的挂载与卸载、瓦片请求、GeoJSON 和街区画面。万点性能数据仍为 alpha.1 与 alpha.2 的历史对比。','Review EonLociDB Maps pages, map lifecycle, XYZ, GeoJSON and district rendering. The 10,000-point timings compare alpha.1 and alpha.2.')
+ intro=t('核对 Windows x64 和 Edge 中的 Web SDK。覆盖从离线街区到 Maps 观测页的六轮功能，包括旧示例、键盘操作和错误恢复。','Windows x64 and the Web SDK in Edge were tested across six previews, from the offline district to Maps observations. Checks include earlier examples, keyboard controls and recovery.')
  const m=metrics
  const perf=m.points
  const cells=(arr,scale=1)=>arr.map(x=>(x*scale).toFixed(3)).join(' / ')
@@ -184,6 +185,17 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
    timing(t('平移绘制','Pan & draw'),'render','ms',1)+timing(t('命中','Hit'),'hit','µs',1000)+timing(t('未命中','Miss'),'miss','µs',1000)+timing(t('加载','Load'),'load','ms',1)+
    '<tr><td>'+t('峰值内存','Peak memory')+' (MiB)</td><td>'+(before.peakBytes/1048576).toFixed(2)+'</td><td>'+(after.peakBytes/1048576).toFixed(2)+'</td></tr></tbody></table></div></article>'
  }).join('')
+ const beta=section(t('首版功能冻结','2D feature freeze')+' · v'+version,t('沿用 alpha.6 的命令行参数和 Web 类型声明。范围限于二维开发测试，Windows 程序未签名。','The beta keeps the alpha.6 CLI and Web declarations. Coverage is limited to 2D development. The Windows executable is unsigned.'),
+ grid(tile('01 / COMPATIBILITY',t('六轮升级与回退','Six upgrade and rollback checks'),t('分别运行 alpha.1 至 alpha.6 的街区样例。逐版换用 beta.1 再恢复原包，Windows 和浏览器均可重新命中站点 3。','Each alpha.1 through alpha.6 district ran with its original package, beta.1 and the restored package. Both Windows and the web identified stop 3.')),
+ tile('02 / INPUT',t('按键和失焦','Keyboard and focus'),t('Windows 长按快捷键只触发一次，失焦后停止拖动。Web 验证方向键、缩放与 Home，并跳过宿主已取消的输入。','Windows handled each shortcut once per press and ended drags on focus loss. Web checks covered arrows, zoom, Home and events already cancelled by the host.')),
+ tile('03 / RECOVERY',t('错误恢复','Error recovery'),t('暂停时刷新瓦片，新请求为 0，恢复后加载 4 张瓦片。无效样式、顺序、观测页或模板没有改变已有图层和画面。','Refreshing a paused map issued zero requests. Resuming loaded four tiles. Invalid styles, indices, observation pages and templates left layers and pixels intact.'))))
+ const currentPoints=section(t('万点复测','10,000 points')+' · alpha.6 → beta.1',t('每格为 P50 / P95。单机交替测试各 20 轮，每轮平移绘制 120 帧，命中和空白拾取各 300 次，加载 1 次。960 × 600，Windows x64，Core i5-1145G7，WASM 在 Node 24.24.0 运行。','Each cell shows P50 / P95. Each version ran 20 times in alternating order with 120 pan frames, 300 hits, 300 misses and one load per run. 960 × 600 on Windows x64, Core i5-1145G7, WASM in Node 24.24.0.'),
+ '<div style="overflow-x:auto"><table style="min-width:680px"><thead><tr>'+[t('平台','Target'),t('绘制 ms','Draw ms'),t('命中 μs','Hit μs'),t('未命中 μs','Miss μs'),t('加载 ms','Load ms'),t('峰值 B','Peak B')].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+ [['Windows · alpha.6','1.544 / 2.672','12.9 / 22.1','0.4 / 0.6','45.065 / 64.493','12,836,864'],
+ ['Windows · beta.1','1.595 / 2.710','13.0 / 25.4','0.4 / 0.6','43.694 / 63.271','12,820,480'],
+ ['WASM · alpha.6','3.560 / 7.095','30.7 / 73.9','5.8 / 16.7','85.530 / 105.777','9,961,472'],
+ ['WASM · beta.1','3.262 / 5.446','27.3 / 62.8','5.6 / 15.5','85.205 / 105.719','9,961,472']].map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ note(t('Windows 命中 P95 增加 3.3 μs，WASM 降低 11.1 μs。前者记录进程工作集峰值，后者记录线性内存，不能直接比较。数据来自同一台机器，实际耗时会随环境变化。','Windows hit P95 rose by 3.3 μs and WASM fell by 11.1 μs. Native process working set and WASM linear memory are different measures. Results from one machine vary with workload.'))+btn(source+'/BENCHMARK.md',t('查看测试方法','Test method')))
  const maps=section(t('EonLociDB Maps 数据互操作','EonLociDB Maps interoperability')+' · v'+version,t('在 Windows x64 和 Edge 的 WebAssembly 中分别导入同一份文件。逐条核对拾取 ID、属性和页信息。两端均要求从查询确认 EPSG:4326，经度在前。','Windows x64 and WebAssembly in Edge loaded the same files. Picks matched the expected IDs and properties, and page metadata agreed. Both require verified EPSG:4326 coordinates with longitude first.'),
  grid(tile('01 / OFFLINE',t('合成样例','Synthetic sample'),t('离线打开 sample-01。两个点均可拾取。长字符串 ID、嵌套属性、空值和零值保留，截断提示可见。','The offline sample-01 page preserved both points, a long string ID, nested properties, null and zero. The partial result indicator was visible.'),btn(home+'#maps',t('打开示例','Try the sample'))),
  tile('02 / CLI',t('数据库实际导出','Database CLI exports'),t('使用 EonLociDB v0.1.2 公开包的示例数据建库。完整页 2 条、截断页 1 条、空页 0 条。三页均与原查询版本和截断状态一致。','Used the EonLociDB v0.1.2 CLI and its sample database. Full, partial and empty exports contained 2, 1 and 0 records. All three matched query versions and truncation flags.')),
@@ -208,7 +220,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  const a=[...values].sort((a,b)=>a-b)
  return '<article class="tile kpi"><small>'+name+' · '+label+'</small><strong class="num">'+((a[29]+a[30])/2).toFixed(3)+' ms</strong><p>P95　'+a[56].toFixed(3)+' ms</p></article>'
  }
- body=maps+lifecycle+xyz+regression+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
+ body=beta+currentPoints+maps+lifecycle+xyz+regression+'<h2>'+t('7 要素街区 · 双端画面对比','Seven-feature scene · pixel parity')+'</h2>'+grid(result('WASM',t('绘制中位数','Median draw'),m.renderMs),result('WASM',t('拾取中位数','Median pick'),m.pickMs),'<article class="tile kpi"><small>WINDOWS × WASM</small><strong class="num">'+m.differences+' / 576,000</strong><p>'+t('RGBA 不同的像素数','Pixels with different RGBA values')+'</p></article>')
  +section(t('测试环境和方法','Environment and method'),esc(m.cpu)+' · Windows x64 · Node.js '+m.node+' · v'+version+' · 960 × 600',
  '<p>'+t('每项预热 10 次，再连续计时 60 次。绘制测量 WASM 生成一帧的耗时，不含下载、编译、DOM 和屏幕合成。拾取测量对 3 号站的调用，包括 JSON 编解码。P95 取排序后第 57 项。','Each test warms up ten times before 60 timed calls. Draw measures one WASM frame excluding downloads, compilation, DOM and compositing. Picking measures station 3 including JSON encoding and decoding. P95 is the 57th sorted value.')+'</p><p>'+t('另外读取 Windows 离屏帧并与 WASM 帧逐像素比较，任一通道不同计为一个不同像素。','A separate comparison counts each pixel with any RGBA channel difference between the Windows and WASM offscreen frames.')+'</p>')
  +section(t('复现街区测试','Reproduce the district test'),t('从官网仓库根目录运行，两个参数分别指向解压后的 Web SDK 与 Windows 目录。脚本会在本地重写测试结果文件。','Run from the website repository root with the unpacked Web SDK and Windows directories. This replaces the local results file.'),pre('node scripts/bench.mjs ../web-sdk ../windows-x64')+'<a href="metrics.json">JSON ↓</a>　<a href="'+repo+'-website/blob/main/scripts/bench.mjs">'+t('测试脚本','Test script')+' ↗</a><p>WASM SHA-256　<code>'+m.sha256+'</code></p>')
@@ -226,10 +238,11 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  if(id==='roadmap'){
  title=t('版本与开发路线','Releases and roadmap')
  intro=t('以完整标签选择预览包。未来方向会根据测试和使用反馈调整，尚未确定交付日期。','Choose builds by their full tags. Plans depend on tests and feedback. No dates are promised.')
- body=section('v'+version+' · '+t('当前开发预览','Current developer preview'),t('Windows 和 Web 新增 EonLociDB Maps 单页观测点导入，保留版本、截断标志、ID 和属性。请先核实坐标参考。','Windows and Web import a single EonLociDB Maps page and retain version, truncation status, IDs and properties. Verify the coordinate reference before loading.'),btn(home+'#download',t('下载与校验','Download and verify')))
+ body=section('v'+version+' · '+t('二维测试版','2D beta'),t('首版功能范围已冻结。保留 alpha.6 的接口，修复按键重复、失焦拖动和暂停时刷新瓦片的问题。','The feature set is frozen. The beta keeps alpha.6 interfaces and fixes repeated shortcuts, drag cancellation on focus loss and tile refresh while paused.'),btn(home+'#download',t('下载与校验','Download and verify'))+'　'+btn(link('bench'),t('查看回归结果','View test results')))
  +section(t('版本对比','Version comparison'),t('按完整标签选择下载。下表列出近期预览包的状态与差异，帮助你决定使用哪个版本。','Choose builds by their full tags. The table below compares recent previews to help you pick the right one.'),'<table class="version-table"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('状态','Status')+'</th><th>'+t('主要能力','Key capabilities')+'</th><th>'+t('建议','Recommendation')+'</th></tr></thead><tbody>'
- +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('观测页、addMaps 和 mapsInfo。','Observation pages, addMaps and mapsInfo.')+'</td><td>'+t('配套更新 JS、类型声明和 WASM。','Update JS, declarations and WASM together.')+'</td></tr>'
- +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.5">v0.1.0-alpha.5</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('TypeScript、signal、resize() 和宿主卸载。','TypeScript, signal, resize() and host teardown.')+'</td><td>'+t('回退前移除 Maps 命令及方法，恢复旧目录。','Remove Maps calls and CLI options. Restore the old directory.')+'</td></tr>'
+ +'<tr><td><code>v'+version+'</code></td><td>'+t('当前预发布','Current pre-release')+'</td><td>'+t('首版二维功能冻结，保留 Windows 参数与 Web 声明。','2D feature freeze with the same Windows CLI and Web declarations.')+'</td><td>'+t('使用独立目录，整体替换 SDK。','Use a separate folder and update the full SDK.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.6">v0.1.0-alpha.6</a></td><td>'+t('上个预览版','Previous preview')+'</td><td>'+t('观测页、addMaps 和 mapsInfo。','Observation pages, addMaps and mapsInfo.')+'</td><td>'+t('回退时恢复原目录。','Restore the original folder to roll back.')+'</td></tr>'
+ +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.5">v0.1.0-alpha.5</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('TypeScript、signal、resize() 和宿主卸载。','TypeScript, signal, resize() and host teardown.')+'</td><td>'+t('回退前移除 Maps 命令及方法，恢复旧目录。','Remove Maps calls and CLI options. Restore the old directory.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.4">v0.1.0-alpha.4</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('XYZ 请求调度、图源切换、内存缓存与父图回退。','XYZ scheduling, source switching, memory cache and parent tile fallback.')+'</td><td>'+t('请配套更新 JS 与 WASM，回退前移除新增调用。','Update JS and WASM together. Remove new calls before rollback.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.3">v0.1.0-alpha.3</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('校验 GeoJSON 线和多边形环，保留原始 ID 和图层顺序。','Checks GeoJSON lines and polygon rings, preserving feature IDs and layer order.')+'</td><td>'+t('仅供开发测试，先检查旧文件中的相接环。','Developer testing only. Review touching rings in older files.')+'</td></tr>'
  +'<tr><td><a href="'+repo+'/releases/tag/v0.1.0-alpha.2">v0.1.0-alpha.2</a></td><td>'+t('早期预览版','Earlier preview')+'</td><td>'+t('万点图层索引、绘制缓冲复用与内存优化。','Point layer indexing, reusable buffers and memory improvements.')+'</td><td>'+t('用于对比或回退。','For comparison or rollback.')+'</td></tr>'
@@ -246,7 +259,7 @@ console.log(viewer.tileStats())`)+note(t('同源 404 不会自动重试。浏览
  tile('M15 / MOBILE',t('移动端真机验证','Mobile device tests'),t('分别在 iOS 和 Android 验证触控与后台恢复。中端设备 720p 连续运行 30 分钟，目标帧间隔 P95 不超过 33 ms。','Test gestures and resume on iOS and Android. Target a P95 frame interval of 33 ms or less over 30 minutes at 720p on midrange devices.')),
  tile('2D / FALLBACK',t('三端降级','Fallback on every platform'),t('三维不可用时报告原因，保留二维图层和选择。默认二维应用无需加载模型与地形。','Report why 3D is unavailable and preserve 2D layers and selection. Default 2D apps need no terrain or model downloads.')))
  +note(t('三维与移动端属于长期规划，当前 v'+version+' 仍为二维开发预览，不包含地形、模型或移动端 SDK。','3D and mobile are long-term plans. The current v'+version+' remains a 2D developer preview without terrain, models or mobile SDKs.')))
- +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('复测旧示例、键盘操作、错误恢复以及 Windows 与 Web 的行为差异。','Recheck earlier examples, keyboard controls, error recovery and platform differences.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
+ +grid(tile('01 / NEXT',t('近期验证','Next checks'),t('收集二维测试版反馈，复核安装、升级、回退和平台差异。','Review beta feedback, installation, upgrades, rollback and platform differences.')),tile('02 / EXPLORE',t('数据互操作','Interoperability'),t('评估更多投影、矢量瓦片和外部数据接口。','Evaluate additional projections, vector tiles and external data interfaces.')),tile('03 / LATER',t('长期探索','Long-term exploration'),t('GPU 绘制、编辑工具、三维场景和时间轴目前仍在规划中。','GPU rendering, editing, 3D scenes and time controls remain on the roadmap.')))
  +btn(repo+'/blob/main/ROADMAP.md',t('查看开发路线','Read the roadmap'))
  }
  const url=base+id+(en?'-en':'')+'.html'

@@ -145,6 +145,12 @@ function setupMapsExample(makeMap:typeof import('./map.js').createMap,bytes:Uint
   }
   stop.onclick=()=>{clear();start.focus({preventScroll:true})}
   fit.onclick=fitPage
+  canvas.addEventListener('keydown',event=>{
+    if(!viewer||fit.hidden||event.key!=='Home'||event.defaultPrevented||event.altKey||
+        event.ctrlKey||event.metaKey||event.isComposing||!canvas.clientWidth||!canvas.clientHeight)return
+    event.preventDefault()
+    fitPage()
+  },{signal})
   signal.addEventListener('abort',clear,{once:true})
   addEventListener('pageshow',event=>{if(event.persisted)viewer?.resize()},{signal})
 }

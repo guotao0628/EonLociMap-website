@@ -56,6 +56,8 @@ for(const lang of ['','-en']){
  assert(!index.includes('HOST_SCRIPT'))
  const api=read('docs/api'+lang+'.html','utf8')
  for(const method of ['addMaps','mapsInfo','resize','setXYZ','refreshXYZ','tileStats'])assert(api.includes('id="'+method+'"'))
+ assert(bench.includes('alpha.6 → beta.1') && bench.includes('25.4') && bench.includes('62.8'))
+ assert(read('docs/roadmap'+lang+'.html','utf8').includes('/releases/tag/v0.1.0-alpha.6'))
  assert(bench.includes('alpha.1 → alpha.2') && bench.includes('v'+data.version+'/web/geojson.mjs'))
 }
 const urls=[...read('docs/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname.split('/').at(-1)||'index.html'+new URL(m[1]).search)

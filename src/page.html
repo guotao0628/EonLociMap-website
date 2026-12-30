@@ -44,7 +44,7 @@ SITE_CSS
 </head>
 <body>
 SITE_HEADER
-<main id="content"><section class="hero"><div><div class="tag" data-en="vENGINE_VERSION  /  2D PREVIEW">vENGINE_VERSION　/　二维预览版</div>
+<main id="content"><section class="hero"><div><div class="tag" data-en="vENGINE_VERSION  /  2D BETA">vENGINE_VERSION　/　二维测试版</div>
 <h1 data-en="Unified 2D and 3D<br><em>Mapping Library</em>">二三维一体化<br><em>前端底层库</em></h1>
 <p data-en="Preview 2D GeoJSON maps on Windows and the web. 3D views and native mobile SDKs are planned.">EonLociMap 面向桌面、Web 和移动应用。当前可在 Windows 和浏览器中查看二维 GeoJSON 地图。三维地球和原生移动 SDK 尚在规划中。</p>
 <div class="actions"><button id="choose" class="btn primary" data-en="Open GeoJSON">打开 GeoJSON</button><a class="btn" href="guide.html" data-page="guide" data-en="Get started →">快速开始 →</a><a class="btn" data-page="roadmap" href="roadmap.html" data-en="3D roadmap">三维规划</a></div>
@@ -56,12 +56,12 @@ SITE_HEADER
 <div class="bar inputs"><input hidden type="file" accept=".geojson,.json" id="file"><button id="open" data-en="Open GeoJSON">打开 GeoJSON</button><button id="hole" data-en="Parcel">带孔地块</button><button id="cross" data-en="Cross 180°">跨越 180°</button><button id="six" data-en="Six geometries">六类几何</button><button id="restore" data-en="Demo">恢复示例</button><label><input type="color" id="paint" value="#e65a35"> <span data-en="Line color">线色</span></label><span data-en="≤ 8 MiB · WGS84">≤ 8 MiB · WGS84</span></div></div></section>
 <section id="download" aria-labelledby="releaseTitle">
 <div><small>vENGINE_VERSION　/　PRE-RELEASE</small>
-<h2 id="releaseTitle" data-en="Try the same map on Windows and the web">在 Windows 和浏览器里试用同一张地图</h2>
-<p data-en="Open an EonLociDB Maps GeoJSON page on Windows or the web. Both archives include a synthetic example. The unsigned Windows build is for development testing.">Windows 和 Web 可读取 EonLociDB Maps 导出的 GeoJSON 观测页。两个包均附带合成样例。Windows 程序未签名，仅供开发测试。</p></div>
+<h2 id="releaseTitle" data-en="Test the 2D beta on Windows and the web">试用 Windows 和 Web 二维测试版</h2>
+<p data-en="The beta keeps the alpha.6 interfaces. Try the keyboard, tile refresh and observation pages with the included samples. The Windows build is unsigned and intended for development testing.">首版功能范围已冻结，沿用 alpha.6 接口。用包内样例测试键盘操作、瓦片刷新和 Maps 观测页。Windows 程序未签名，仅供开发测试。</p></div>
 <div><div class="actions">
 <a id="winDownload" class="btn primary" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows x64 ↓</a>
 <a id="webDownload" class="btn" download href="downloads/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK ↓</a>
-</div><div class="links"><a href="#maps" data-en="Try Maps">试用观测页</a><a data-page="bench" href="bench.html" data-en="Regression and performance">功能与性能报告</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
+</div><div class="links"><a href="#maps" data-en="Try Maps">试用观测页</a><a data-page="bench" href="bench.html" data-en="Beta test results">综合回归报告</a><a href="REPO/releases/tag/vENGINE_VERSION" data-en="Release notes ↗">版本说明 ↗</a><a id="checksum" download href="downloads/vENGINE_VERSION/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a><a data-page="guide" href="guide.html" data-en="Verification guide">校验步骤</a></div>
 <p class="fallback"><span data-en="GitHub mirrors">GitHub 备用下载</span>　
 <a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-windows-x64.zip">Windows</a><a href="REPO/releases/download/vENGINE_VERSION/EonLociMap-vENGINE_VERSION-web-sdk.zip">Web SDK</a><a href="REPO/releases/download/vENGINE_VERSION/SHA256SUMS.txt">SHA-256</a></p></div>
 </section>
@@ -73,7 +73,7 @@ SITE_HEADER
 <section class="block" id="maps" aria-labelledby="mapsTitle">
 <small>01.4　/　EONLOCIDB MAPS</small>
 <h2 id="mapsTitle" data-en="Read a page of observations">读取一页观测数据</h2>
-<p data-en="Open the offline sample and select a point or its label to read its rainfall. The two synthetic stations are part of a larger result. A partial page only shows the records returned so far.">打开离线样例，点选观测站或字母标签查看降雨量。这一页包含两个模拟站点。页面标记为“部分结果”时，图上仅显示本页返回的记录。</p>
+<p data-en="Open the offline sample and select a point or its label to read its rainfall. The two synthetic stations are part of a larger result. Focus the map and press Home to fit both stations.">打开离线样例，点选观测站或字母标签查看降雨量。这一页包含两个模拟站点。“部分结果”仅包含本页记录。聚焦画布后按 Home 可找回两个站点。</p>
 <div class="actions"><button class="primary" id="mapsLoad" data-en="Open sample">打开观测页</button>
 <button id="mapsStop" hidden data-en="Close sample">关闭观测页</button>
 <button id="mapsFit" hidden data-en="Fit points">定位全部站点</button>
