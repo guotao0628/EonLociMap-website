@@ -4,6 +4,7 @@ import {mkdtempSync,unlinkSync,rmdirSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {page,routes,shell,repo} from './src/pages.mjs'
 const metrics=JSON.parse(read('src/metrics.json','utf8'))
@@ -47,29 +48,31 @@ const observations=file('maps.geojson')
 const {header,footer}=shell('',false,mark)
 const adapter=file('map.js').toString().replaceAll('\r\n','\n').replace('export async','async')
 const clients=['host','home','navigation','filter','loader']
-function compileHost(){
+async function compileSite(){
  const dir=mkdtempSync(join(tmpdir(),'eonloci-site-'))
  try{
   write(join(dir,'map.d.ts'),file('map.d.ts'))
+  write(join(dir,'roadmap.mts'),read('scripts/roadmap.mts'))
   for(const name of clients)write(join(dir,name+'.ts'),read('src/'+name+'.ts'))
   write(join(dir,'tsconfig.json'),JSON.stringify({
    compilerOptions:{strict:true,target:'ES2022',module:'ES2022',moduleResolution:'Bundler',moduleDetection:'legacy',lib:['DOM','DOM.Iterable','ES2022'],newLine:'lf',types:[],noEmitOnError:true},
-   files:clients.map(name=>name+'.ts')
+   files:[...clients.map(name=>name+'.ts'),'roadmap.mts']
   }))
   const tsc=process.env.TSC
   const args=['--project',dir]
   if(tsc)execFileSync(tsc,args,{stdio:'inherit'})
   else execFileSync(process.execPath,['node_modules/typescript/bin/tsc',...args],{stdio:'inherit'})
-  return Object.fromEntries(clients.map(name=>[name,read(join(dir,name+'.js'),'utf8')]))
+  const {renderRoadmap}=await import(pathToFileURL(join(dir,'roadmap.mjs')).href)
+  return {renderRoadmap,...Object.fromEntries(clients.map(name=>[name,read(join(dir,name+'.js'),'utf8')]))}
  }finally{
-  for(const name of [...clients.flatMap(n=>[n+'.ts',n+'.js']),'map.d.ts','tsconfig.json']){
+  for(const name of [...clients.flatMap(n=>[n+'.ts',n+'.js']),'map.d.ts','roadmap.mts','roadmap.mjs','tsconfig.json']){
    const path=join(dir,name)
    if(existsSync(path))unlinkSync(path)
   }
   rmdirSync(dir)
  }
 }
-const {host,home,navigation,filter,loader}=compileHost()
+const {host,home,navigation,filter,loader,renderRoadmap}=await compileSite()
 const shared=html=>html.replace('NAVIGATION_SCRIPT',()=>navigation).replace('FILTER_SCRIPT',()=>filter)
 const html=read('src/page.html','utf8').replaceAll('\r\n','\n')
  .replace('SITE_ALTERNATES',alternates(''))
@@ -128,10 +131,10 @@ for(const x of [0,1]){
  }
 }
 for(const [id] of routes)for(const en of [false,true]){
- const output=shared(page(id,en,mark,version,metrics))
+ const output=shared(page(id,en,mark,version,metrics,id==='roadmap'?renderRoadmap(en):''))
  write('docs/'+id+(en?'-en':'')+'.html',share(output,id,en))
 }
-for(const f of ['mark.svg','site.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
+for(const f of ['mark.svg','site.css','roadmap.css','metrics.json','points.json'])write('docs/'+f,read('src/'+f))
 write('docs/river.geojson',sample)
 write('docs/dateline.geojson',dateline)
 write('docs/maps.geojson',observations)

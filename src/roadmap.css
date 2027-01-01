@@ -1,0 +1,75 @@
+/* Development stages and code estimates */
+.plan-links{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.plan-links a{font-size:15px;font-weight:600}
+.plan-links .btn:first-child{background:var(--brand);color:var(--bg);border-color:var(--brand)}
+.plan{font-variant-numeric:tabular-nums}
+.plan-list{margin-top:24px;border-top:1px solid var(--line)}
+.plan-stage{border-bottom:1px solid var(--line)}
+.plan summary{
+  display:grid;grid-template-columns:46px minmax(0,1fr) minmax(150px,23%) 24px;
+  align-items:center;gap:20px;padding:18px 12px;list-style:none;cursor:pointer
+}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary::after{content:"+";text-align:center;font:500 24px/1 system-ui;color:var(--link)}
+.plan details[open] summary::after{content:"−"}
+.plan summary:hover,.plan details[open] summary{background:var(--surface-soft)}
+.plan-number{
+  display:grid;place-items:center;width:44px;height:44px;
+  border:1px solid var(--line-strong);border-radius:50%;
+  font:600 16px/1.2 Consolas,monospace;color:var(--link)
+}
+.plan-stage[open] .plan-number{background:var(--brand);color:var(--bg);border-color:var(--brand)}
+.plan-goal{display:grid;gap:4px;font-size:15px;line-height:1.55;color:var(--muted)}
+.plan-goal strong{font-size:19px;color:var(--ink)}
+.plan-range{font-weight:650;text-align:right;line-height:1.25;color:var(--link)}
+.plan-range span{
+  display:block;position:relative;height:4px;border-radius:3px;margin:10px 0 4px;
+  background:linear-gradient(to right,var(--line) var(--start),var(--link) var(--start) var(--end),var(--line) var(--end))
+}
+.plan-range span::before,.plan-range span::after{
+  content:"";position:absolute;top:-2px;left:var(--start);width:8px;height:8px;
+  border-radius:50%;background:var(--link);transform:translateX(-50%)
+}
+.plan-range span::after{left:var(--end)}
+.plan-checks{padding:18px 6% 18px 78px;max-width:970px}
+.plan-checks ul{margin:0;padding-left:20px}
+.plan-checks li::marker{color:var(--link)}
+.plan-checks li:last-child{margin-bottom:0}
+.plan table{width:100%;border-collapse:collapse;font-size:15px;margin:24px 0 14px}
+.plan :is(th,td){padding:14px;border-bottom:1px solid var(--line);text-align:right}
+.plan th:first-child{text-align:left}
+.plan thead,.plan tfoot{background:var(--surface-soft);font-weight:700}
+.plan tbody th{font-weight:550}
+.plan tbody tr:hover{background:var(--surface-soft)}
+.plan td{white-space:nowrap;color:var(--muted)}
+.plan td:last-child{font-weight:700;color:var(--link)}
+.plan-scopes td span{display:none}
+.plan-example{padding:24px 28px;border-radius:var(--radius);background:var(--brand);color:var(--bg);margin:24px 0 16px}
+.plan-example strong{display:block;font-size:15px}
+.plan-example b{display:inline-block;font-size:clamp(26px,3vw,36px);line-height:1.25;margin:8px 20px 0 0;letter-spacing:-.03em}
+.plan-example span{display:inline-block;font-weight:550}
+.plan-example p{color:inherit;max-width:900px;margin:10px 0 0}
+.plan-breakdown{border:1px solid var(--line-strong);border-radius:var(--radius-sm);margin-bottom:30px}
+.plan-breakdown summary{grid-template-columns:1fr 24px;padding:14px 20px;font-weight:650;color:var(--link);border-radius:inherit}
+.plan-breakdown table{margin:0 auto 16px;width:96%}
+.plan-breakdown :is(th,td){padding:9px 12px}
+@media(max-width:760px){
+  .plan-links{gap:12px 18px}
+  .plan-links .btn{padding:10px 12px;font-size:14px}
+  .plan-stage summary{grid-template-columns:34px minmax(0,1fr) 20px;gap:10px;align-items:start;padding:16px 2px}
+  .plan-number{width:32px;height:32px;font-size:14px}
+  .plan-goal strong{font-size:17px}
+  .plan-stage summary::after{grid-area:1/3}
+  .plan-range{grid-area:2/2;display:flex;align-items:center;gap:16px;font-size:14px}
+  .plan-range span{flex:1;margin:0}
+  .plan-checks{padding:16px 8px;font-size:15px}
+  .plan-scopes,.plan-scopes :is(tbody,tr,th){display:block}
+  .plan-scopes thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .plan-scopes tr{border-top:1px solid var(--line);padding:10px 0}
+  .plan-scopes tbody th{padding:4px 0;font-size:16px;font-weight:700;border:0}
+  .plan-scopes td{display:flex;justify-content:space-between;border:0;padding:2px 0}
+  .plan-scopes td span{display:inline}
+  .plan-example{padding:18px}
+  .plan-breakdown summary{padding:12px;gap:10px}
+  .plan-breakdown :is(th,td){padding:9px 4px;font-size:14px;overflow-wrap:anywhere}
+}

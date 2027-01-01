@@ -4,7 +4,7 @@
 
 [中文](https://guotao0628.github.io/EonLociMap-website/) · [English](https://guotao0628.github.io/EonLociMap-website/en/) · [Engine](https://github.com/guotao0628/EonLociMap) · [Apache-2.0](LICENSE)
 
-EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前仅提供 Windows 与 Web 二维地图。见[开发规划](docs/roadmap.html)。
+EonLociMap 定位为面向桌面、Web 和移动端的开源二三维一体化前端底层库。当前仅提供 Windows 与 Web 二维地图。查看[六阶段开发规划](docs/roadmap.html#plan)、[代码量估算与统计口径](docs/roadmap.html#estimates)及 [Roadmap in English](docs/roadmap-en.html#plan)。
 
 双击 docs/offline.html 即可离线体验内嵌地图。在线首页从 docs/map-runtime.js 按需加载地图。模拟街区不对应实际道路。
 
@@ -27,7 +27,7 @@ The numbered XYZ example uses the four local zoom 1 tiles in the Web SDK. Unmoun
 
 Extract the verified Web SDK from the linked release. Run from this repository with Node.js 22+ and pass the directory containing map.js, the WASM file and all three sample GeoJSON files.
 
-[宿主示例](src/host.ts)使用 TypeScript 严格模式，按解压包中的 map.d.ts 编译。构建时在本目录安装下方编译器，或设置 TSC 为本机编译器可执行文件的路径。网站运行时无需编译工具。
+[宿主示例](src/host.ts)按解压包中的 map.d.ts 编译。[路线图](scripts/roadmap.mts)在构建时生成中英文静态内容。两者均使用 TypeScript 严格模式。构建时在本目录安装下方编译器，或设置 TSC 为本机编译器可执行文件的路径。网站运行时无需编译工具。
 
 The host demo compiles against the published declarations in strict mode. Use the local compiler below or set TSC to the compiler executable. The built site needs no build tools.
 
